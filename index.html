@@ -1787,6 +1787,7 @@
         state.daily.dayKey = todayKey;
         state.daily.coreRewardClaimed = false;
         state.daily.overtimeQuest = null;
+        state.daily.sideQuests = [];
         generateDailyQuests();
         saveState();
       } else {
@@ -1809,6 +1810,7 @@
       state.daily.dayKey = nextKey;
       state.daily.coreRewardClaimed = false;
       state.daily.overtimeQuest = null;
+      state.daily.sideQuests = [];
       generateDailyQuests();
       saveState();
       renderAll();
