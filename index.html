@@ -1012,6 +1012,44 @@
     </div>
   </div>
 
+  <!-- LEVEL UP REWARD MODAL -->
+  <div id="levelUpModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 400px; text-align: center;">
+      <div style="font-size: 2.6rem; margin-bottom: 6px;">🎉</div>
+      <h2 class="display-font" style="font-size: 1.35rem; color: var(--accent-primary); margin-bottom: 4px;" id="levelUpTitle">LEVEL UP!</h2>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;" id="levelUpSubtitle">
+        You reached a new rank and earned 3 reward coupons!
+      </p>
+      <div id="levelUpRewardsList" style="display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom: 16px;"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="closeLevelUpModal()">Claim Rewards</button>
+    </div>
+  </div>
+
+  <!-- SPEND GOLD MODAL -->
+  <div id="spendGoldModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;">🪙 Spend Hobby Gold</h2>
+        <button class="btn btn-sm" onclick="closeSpendGoldModal()">✕</button>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+        Available balance: <strong style="color: var(--gold-color);" id="spendGoldAvailable">0 Gold</strong>
+      </p>
+      <div class="calib-field" style="margin-bottom: 10px;">
+        <label for="spendGoldAmount">Amount to spend</label>
+        <input type="number" id="spendGoldAmount" min="1" step="1" placeholder="e.g. 25" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom: 14px;">
+        <label for="spendGoldNote">What did you buy? (Optional)</label>
+        <input type="text" id="spendGoldNote" placeholder="e.g. New book, woodworking tool" style="width:100%; text-align:left;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeSpendGoldModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmSpendGold()">Confirm Spend</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NOTIFICATION TOAST -->
   <div id="toast" class="toast"></div>
 
@@ -1419,8 +1457,8 @@
         </div>
         <div class="form-row">
           <div>
-            <div class="form-label">Extra Stamina Cost (Gold)</div>
-            <div class="form-desc">Emergency shop price (up to Max Stamina limit/day)</div>
+            <div class="form-label">Extra Potion Cost (Gold)</div>
+            <div class="form-desc">Emergency shop price for both Stamina &amp; Health potions</div>
           </div>
           <input type="number" id="cfgStaminaCost" min="1" onchange="updateRewardConfig()" />
         </div>
@@ -2483,354 +2521,354 @@
     }
 
     /* ==========================================================================
-       PROGRESS, XP MATH, ROLLBACK RESET & REWARD PAYOUTS
+       QUEST PROGRESS, XP, GOLD, POTIONS & REWARD HELPERS
        ========================================================================== */
-    function addQuestProgress(index, amount) {
+    function awardSkillXp(skillName, amount) {
+      const sk = state.player.skills[skillName];
+      if (!sk || amount <= 0) return;
+      sk.xp += amount;
+      while (sk.xp >= sk.level * 250) {
+        sk.xp -= sk.level * 250;
+        sk.level += 1;
+        showToast(`⬆️ ${skillName} leveled up to Lv. ${sk.level}!`);
+      }
+    }
+
+    function deductSkillXp(skillName, amount) {
+      const sk = state.player.skills[skillName];
+      if (!sk || amount <= 0) return;
+      sk.xp = Math.max(0, sk.xp - amount);
+    }
+
+    function awardGeneralXp(amount) {
+      if (amount <= 0) return;
+      state.player.generalXp += amount;
+      let leveledUp = false;
+      while (state.player.generalXp >= state.player.level * 500) {
+        state.player.generalXp -= state.player.level * 500;
+        state.player.level += 1;
+        leveledUp = true;
+      }
+      if (leveledUp) {
+        const commons = LOOT_COUPONS.filter(c => c.rarity === "Common");
+        const rares = LOOT_COUPONS.filter(c => c.rarity === "Rare");
+        const epics = LOOT_COUPONS.filter(c => c.rarity === "Epic");
+        const rewards = [
+          commons[Math.floor(Math.random() * commons.length)],
+          rares[Math.floor(Math.random() * rares.length)],
+          epics[Math.floor(Math.random() * epics.length)]
+        ].filter(Boolean);
+        rewards.forEach(r => state.player.activeCoupons.push({ ...r }));
+        showLevelUpModal(
+          `LEVEL ${state.player.level}!`,
+          `You reached ${getRankTitle(state.player.level)} and earned 3 reward coupons!`,
+          rewards
+        );
+      }
+    }
+
+    function deductGeneralXp(amount) {
+      if (amount <= 0) return;
+      state.player.generalXp = Math.max(0, state.player.generalXp - amount);
+    }
+
+    function awardGold(amount, bypassCap = false) {
+      if (!state.features.gold || amount <= 0) return 0;
+      const cap = state.rewardConfig.monthlyGoldCap || 1000;
+      const remainingCap = Math.max(0, cap - (state.player.monthlyGoldEarned || 0));
+      const actual = bypassCap ? amount : Math.min(amount, remainingCap);
+      state.player.goldBalance = (state.player.goldBalance || 0) + actual;
+      if (!bypassCap) {
+        state.player.monthlyGoldEarned = (state.player.monthlyGoldEarned || 0) + actual;
+      }
+      return actual;
+    }
+
+    function grantPotion(type) {
+      if (!state.features.potions) return;
+      const maxKey = type === "stamina" ? "staminaMax" : "healthMax";
+      const maxCount = state.rewardConfig[maxKey] || 2;
+      if (state.player.potions[type].length >= maxCount) return;
+      const expiresDayKey = getNextLocalDayKey(state.daily.dayKey);
+      state.player.potions[type].push({
+        id: `${type}_${Date.now()}_${Math.random()}`,
+        amount: 1,
+        expiresDayKey
+      });
+    }
+
+    function showLevelUpModal(title, subtitle, rewards) {
+      document.getElementById("levelUpTitle").textContent = title;
+      document.getElementById("levelUpSubtitle").textContent = subtitle;
+      const list = document.getElementById("levelUpRewardsList");
+      list.innerHTML = (rewards || []).map(r => {
+        const borderCol = r.rarity === "Epic" ? "#c084fc" : r.rarity === "Rare" ? "#38bdf8" : "#94a3b8";
+        return `
+          <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--bg-surface-alt); border:2px solid ${borderCol}; border-radius:var(--radius-btn);">
+            <span style="font-size:1.5rem;">${r.icon || "🎁"}</span>
+            <div>
+              <div style="font-weight:700; font-size:0.86rem;">${r.name}</div>
+              <div style="font-size:0.7rem; color:${borderCol}; font-weight:700;">${r.rarity}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("levelUpModal").classList.add("active");
+    }
+
+    function closeLevelUpModal() {
+      document.getElementById("levelUpModal").classList.remove("active");
+    }
+
+    function addQuestProgress(index, delta) {
       const q = state.daily.coreQuests[index];
-      if (q.completed) return;
-
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-      q.progress = Math.min(q.target, Math.max(0, Number((q.progress + amount).toFixed(1))));
-
+      if (!q || q.completed) return;
+      q.progress = Math.min(q.target, Number((q.progress + delta).toFixed(2)));
       if (q.progress >= q.target) {
-        completeCoreQuest(index, ex);
+        completeCoreQuest(index);
       } else {
         saveState();
         renderAll();
       }
     }
 
-    function resetCoreQuest(index) {
+    function completeCoreQuest(index) {
       const q = state.daily.coreQuests[index];
-      if (q.progress === 0 && !q.completed) return;
-
       const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
+      if (!q || !ex) return;
 
-      if (q.completed && q.rewardRecord) {
-        const rec = q.rewardRecord;
-        deductSkillXp(ex.skills[0], rec.xp1);
-        deductSkillXp(ex.skills[1], rec.xp2);
-        deductSkillXp(ex.skills[2], rec.xp3);
-        deductGeneralXp(rec.totalXp);
-
-        if (rec.gold > 0) {
-          state.player.goldBalance = Math.max(0, state.player.goldBalance - rec.gold);
-          state.player.monthlyGoldEarned = Math.max(0, state.player.monthlyGoldEarned - rec.gold);
-        }
-        if (rec.staminaSpent > 0) {
-          state.player.stamina = Math.min(100, state.player.stamina + rec.staminaSpent);
-        }
-      }
-
-      q.progress = 0;
-      q.completed = false;
-      q.setsDone = 0;
-      q.rewardRecord = null;
-      saveState();
-      renderAll();
-      showToast(`↺ Reset ${ex.tiers[q.tierIdx]} to 0.`);
-    }
-
-    function startBonusSet(index) {
-      const q = state.daily.coreQuests[index];
-      const maxSets = state.player.level >= 8 ? 3 : state.player.level >= 5 ? 2 : 1;
-      const doneSets = q.setsDone || (q.completed ? 1 : 0);
-      if (doneSets >= maxSets) return;
-
-      q.setsDone = doneSets;
-      q.progress = 0;
-      q.completed = false;
-      saveState();
-      renderAll();
-      showToast(`🔥 Bonus Set #${doneSets + 1} started! (${doneSets === 1 ? "1.5x" : "2.0x"} XP)`);
-    }
-
-    function completeCoreQuest(index, ex) {
-      const q = state.daily.coreQuests[index];
-      q.progress = q.target;
       q.completed = true;
-      q.setsDone = (q.setsDone || 0) + 1;
+      q.progress = q.target;
+      const nextSet = (q.setsDone || 0) + 1;
+      q.setsDone = nextSet;
 
-      const setMult = q.setsDone === 2 ? 1.5 : q.setsDone >= 3 ? 2.0 : 1.0;
-      const tierMult = [0.75, 0.9, 1.0, 1.25][q.tierIdx] || 1.0;
-      const totalXp = Math.round(100 * tierMult * setMult);
-      const xp1 = Math.round(totalXp * 0.60);
-      const xp2 = Math.round(totalXp * 0.25);
-      const xp3 = Math.round(totalXp * 0.15);
+      const mult = nextSet === 1 ? 1 : nextSet === 2 ? 1.5 : 2;
+      const baseXp = 100 + q.tierIdx * 20;
+      const totalXp = Math.round(baseXp * mult);
+      const primaryXp = Math.round(totalXp * 0.6);
+      const secXp = Math.round(totalXp * 0.25);
+      const tertXp = Math.round(totalXp * 0.15);
 
-      awardSkillXp(ex.skills[0], xp1);
-      awardSkillXp(ex.skills[1], xp2);
-      awardSkillXp(ex.skills[2], xp3);
+      const goldEarned = awardGold(Math.round(12 * mult));
+      const staminaCost = state.features.survivalBars ? ex.staminaCost : 0;
+      state.player.stamina = Math.max(0, state.player.stamina - staminaCost);
+
+      awardSkillXp(ex.skills[0], primaryXp);
+      awardSkillXp(ex.skills[1], secXp);
+      awardSkillXp(ex.skills[2], tertXp);
       awardGeneralXp(totalXp);
-
-      let staminaSpent = 0;
-      if (state.features.survivalBars) {
-        staminaSpent = Math.min(state.player.stamina, ex.staminaCost);
-        state.player.stamina = Math.max(0, state.player.stamina - ex.staminaCost);
-      }
 
       if (ex.fatigue >= 2 && ex.muscle !== "CNS" && ex.muscle !== "Full Body") {
         state.player.muscleCooldowns[ex.muscle] = getNextLocalDayKey(state.daily.dayKey);
       }
 
-      const dailyMaxGold = Math.round(state.rewardConfig.monthlyGoldCap / 26);
-      const questGold = Math.max(2, Math.round(dailyMaxGold * 0.16));
-      const actualGold = awardGold(questGold);
+      q.rewardRecord = {
+        totalXp, primaryXp, secXp, tertXp, goldEarned, staminaCost,
+        skills: [...ex.skills]
+      };
 
-      q.rewardRecord = { totalXp, xp1, xp2, xp3, gold: actualGold, staminaSpent };
-
-      const allCoreDone = state.daily.coreQuests.every(item => item.completed);
-      if (allCoreDone && !state.daily.coreRewardClaimed) {
+      const allDone = state.daily.coreQuests.every(item => item.completed);
+      if (allDone && !state.daily.coreRewardClaimed) {
         state.daily.coreRewardClaimed = true;
-        awardGold(Math.max(2, Math.round(dailyMaxGold * 0.12)));
-        grantPotion("stamina");
-
-        state.player.weeklyDaysCompleted = Math.min(7, state.player.weeklyDaysCompleted + 1);
-        if (state.player.weeklyDaysCompleted >= 5) {
+        state.player.weeklyDaysCompleted = (state.player.weeklyDaysCompleted || 0) + 1;
+        if (state.player.weeklyDaysCompleted >= 5 && state.features.lootbox) {
           state.player.lootboxReady = true;
         }
-        showToast(`🏆 Daily Core Complete! +1 ${state.rewardConfig.staminaName} earned!`);
+        grantPotion("stamina");
+        grantPotion("health");
+        showToast(`🏆 All Core Quests complete! +${totalXp} XP, +${goldEarned}g & Potions awarded!`);
       } else {
-        showToast(`✅ ${ex.tiers[q.tierIdx]} Complete! +${totalXp} XP`);
+        showToast(`✅ ${ex.tiers[q.tierIdx]} complete! +${totalXp} XP, +${goldEarned}g`);
       }
 
-      checkOvertimeUnlock();
       saveState();
       renderAll();
+    }
+
+    function startBonusSet(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      q.completed = false;
+      q.progress = 0;
+      saveState();
+      renderAll();
+      showToast(`🔥 Bonus Set #${(q.setsDone || 1) + 1} unlocked!`);
+    }
+
+    function resetCoreQuest(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      if (q.completed && q.rewardRecord) {
+        const rec = q.rewardRecord;
+        deductGeneralXp(rec.totalXp);
+        if (rec.skills) {
+          deductSkillXp(rec.skills[0], rec.primaryXp);
+          deductSkillXp(rec.skills[1], rec.secXp);
+          deductSkillXp(rec.skills[2], rec.tertXp);
+        }
+        if (rec.goldEarned) {
+          state.player.goldBalance = Math.max(0, state.player.goldBalance - rec.goldEarned);
+          state.player.monthlyGoldEarned = Math.max(0, (state.player.monthlyGoldEarned || 0) - rec.goldEarned);
+        }
+        if (rec.staminaCost) {
+          state.player.stamina = Math.min(100, state.player.stamina + rec.staminaCost);
+        }
+        q.setsDone = Math.max(0, (q.setsDone || 1) - 1);
+      }
+      q.progress = 0;
+      q.completed = false;
+      q.rewardRecord = null;
+      saveState();
+      renderAll();
+      showToast("↺ Quest reset and rewards rolled back.");
     }
 
     function completeSideQuest(index) {
       const item = state.daily.sideQuests[index];
-      if (item.completed) return;
-
+      if (!item || item.completed) return;
       const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
+      if (!sq) return;
+
       item.completed = true;
+      awardSkillXp(sq.skills[0], 45);
+      awardSkillXp(sq.skills[1], 20);
+      awardSkillXp(sq.skills[2], 10);
+      awardGeneralXp(75);
+      const goldEarned = awardGold(8);
 
-      const totalXp = 75;
-      awardSkillXp(sq.skills[0], Math.round(totalXp * 0.60));
-      awardSkillXp(sq.skills[1], Math.round(totalXp * 0.25));
-      awardSkillXp(sq.skills[2], Math.round(totalXp * 0.15));
-      awardGeneralXp(totalXp);
-
-      if (state.features.survivalBars && sq.vitalityCost) {
+      if (sq.vitalityCost) {
         state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) - sq.vitalityCost;
         state.player.vitality = computeCurrentVitality();
       }
-
-      const dailyMaxGold = Math.round(state.rewardConfig.monthlyGoldCap / 26);
-      awardGold(Math.max(1, Math.round(dailyMaxGold * 0.08)));
-
-      const completedSideCount = state.daily.sideQuests.filter(s => s.completed).length;
-      if (completedSideCount === 1 || sq.brewsHealth) {
+      if (sq.brewsHealth) {
         grantPotion("health");
-        showToast(`🌿 ${sq.name} done! +1 ${state.rewardConfig.healthName} brewed!`);
-      } else {
-        showToast(`🌿 ${sq.name} complete! +${totalXp} XP`);
       }
 
       saveState();
       renderAll();
-    }
-
-    function checkOvertimeUnlock() {
-      const allCoreDone = state.daily.coreQuests.every(q => q.completed);
-      if (allCoreDone && state.player.stamina >= 40 && !state.daily.overtimeQuest) {
-        state.daily.overtimeQuest = {
-          name: "Overtime Dead-Hang / L-Sit Hold",
-          target: 60,
-          progress: 0,
-          completed: false
-        };
-      }
+      showToast(`🌿 ${sq.name} done! +75 XP, +${goldEarned}g`);
     }
 
     function completeOvertimeQuest() {
-      if (!state.daily.overtimeQuest || state.daily.overtimeQuest.completed) return;
-      state.daily.overtimeQuest.progress = 60;
-      state.daily.overtimeQuest.completed = true;
-      awardSkillXp("Strength", 90);
-      awardSkillXp("Intelligence", 45);
+      const ot = state.daily.overtimeQuest;
+      if (!ot || ot.completed) return;
+      ot.completed = true;
+      awardSkillXp(ot.skill || "Strength", 90);
       awardGeneralXp(150);
-      if (state.features.survivalBars) {
-        state.player.stamina = Math.max(0, state.player.stamina - 30);
-      }
+      const goldEarned = awardGold(20);
       saveState();
       renderAll();
-      showToast("🔥 Overtime Mastery Complete! +150 Bonus XP!");
-    }
-
-    function awardSkillXp(skillName, amount) {
-      const s = state.player.skills[skillName];
-      s.xp += amount;
-      let req = s.level * 250;
-      while (s.xp >= req) {
-        s.xp -= req;
-        s.level += 1;
-        req = s.level * 250;
-        showToast(`🎉 ${skillName} leveled up to Lv. ${s.level}!`);
-      }
-    }
-
-    function deductSkillXp(skillName, amount) {
-      const s = state.player.skills[skillName];
-      s.xp -= amount;
-      while (s.xp < 0 && s.level > 1) {
-        s.level -= 1;
-        s.xp += s.level * 250;
-      }
-      if (s.xp < 0) s.xp = 0;
-    }
-
-    function awardGeneralXp(amount) {
-      state.player.generalXp += amount;
-      let req = state.player.level * 500;
-      while (state.player.generalXp >= req) {
-        state.player.generalXp -= req;
-        state.player.level += 1;
-        req = state.player.level * 500;
-      }
-    }
-
-    function deductGeneralXp(amount) {
-      state.player.generalXp -= amount;
-      while (state.player.generalXp < 0 && state.player.level > 1) {
-        state.player.level -= 1;
-        state.player.generalXp += state.player.level * 500;
-      }
-      if (state.player.generalXp < 0) state.player.generalXp = 0;
-    }
-
-    function awardGold(amount) {
-      if (!state.features.gold) return 0;
-      const remainingCap = Math.max(0, state.rewardConfig.monthlyGoldCap - state.player.monthlyGoldEarned);
-      const actual = Math.min(amount, remainingCap);
-      state.player.goldBalance += actual;
-      state.player.monthlyGoldEarned += actual;
-      return actual;
-    }
-
-    /* ==========================================================================
-       POTIONS, SHOP & LOOT BOX MECHANICS
-       ========================================================================== */
-    function grantPotion(type) {
-      if (!state.features.potions) return;
-      const list = state.player.potions[type];
-      const maxCap = type === "stamina" ? (state.rewardConfig.staminaMax || 2) : (state.rewardConfig.healthMax || 2);
-      if (list.length >= maxCap) return;
-
-      const expires = getNextLocalDayKey(state.daily.dayKey);
-      if (type === "stamina") {
-        list.push({ id: Date.now(), expiresDayKey: expires });
-      } else {
-        list.push({ id: Date.now(), amount: 1.0, expiresDayKey: expires });
-      }
+      showToast(`🔥 Overtime Mastery complete! +150 XP, +${goldEarned}g`);
     }
 
     function consumeStaminaPotion(idx) {
+      if (!state.player.potions.stamina[idx]) return;
       pendingStaminaPotionIdx = idx;
       state.player.potions.stamina.splice(idx, 1);
       state.player.stamina = Math.min(100, state.player.stamina + 50);
       selectedInventorySlot = null;
-      saveState();
-      renderAll();
 
       const repeatList = document.getElementById("repeatExerciseList");
-      repeatList.innerHTML = state.daily.coreQuests.map((q, i) => {
-        const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-        return `<button class="btn" style="justify-content:space-between;" onclick="chooseRepeatExercise(${i})">
-          <span>🔁 Repeat ${ex.tiers[q.tierIdx]}</span>
-          <span class="tag">${q.primaryAttr}</span>
-        </button>`;
-      }).join("");
+      if (repeatList) {
+        repeatList.innerHTML = state.daily.coreQuests.map((q, i) => {
+          const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
+          return `<button class="btn btn-sm" style="justify-content:center;" onclick="repeatDailyExercise(${i})">🔁 ${ex ? ex.tiers[q.tierIdx] : q.primaryAttr}</button>`;
+        }).join("");
+      }
+
+      saveState();
+      renderAll();
       document.getElementById("staminaChoiceModal").classList.add("active");
     }
 
     function closeStaminaChoiceModal() {
+      pendingStaminaPotionIdx = null;
       document.getElementById("staminaChoiceModal").classList.remove("active");
     }
 
     function chooseHiddenGoalQuest() {
       const goals = state.profile.goals || {};
-      const activeGoals = Object.entries(goals).filter(([, txt]) => txt && txt.trim().length > 0);
-      let questName = "Bonus Mastery Variation: Dead-Hang / L-Sit";
-      let skillName = "Strength";
-      let targetText = "60 sec cumulative";
-
-      if (activeGoals.length > 0) {
-        const [attr, goalText] = activeGoals[Math.floor(Math.random() * activeGoals.length)];
-        skillName = attr;
-        const lv = state.player.skills[attr].level;
-        const stage = lv >= 5 ? "Peak Drill" : lv >= 3 ? "Progression Step" : "Foundation Step";
-        questName = `Goal [${stage}]: ${goalText}`;
-        targetText = attr === "Vitality" ? "1 intentional session" : `${10 + lv * 5} mins / reps`;
+      const customEntries = Object.entries(goals).filter(([_, val]) => val && val.trim().length > 0);
+      let quest;
+      if (customEntries.length > 0) {
+        const [skill, goalText] = customEntries[Math.floor(Math.random() * customEntries.length)];
+        const lv = state.player.skills[skill]?.level || 1;
+        quest = {
+          name: `Goal Drill: ${goalText}`,
+          skill,
+          target: `${10 + lv * 2} mins focused progression`,
+          completed: false
+        };
+      } else {
+        quest = {
+          name: "Dead-Hang / Isometric Core Mastery",
+          skill: "Strength",
+          target: "60 sec total hold",
+          completed: false
+        };
       }
-
-      state.daily.overtimeQuest = {
-        name: questName,
-        skill: skillName,
-        target: targetText,
-        completed: false
-      };
+      state.daily.overtimeQuest = quest;
       closeStaminaChoiceModal();
       saveState();
       renderAll();
-      showToast(`🔥 Hidden Quest Unlocked: ${questName}`);
+      switchView("quests", document.querySelectorAll(".nav-item")[0]);
+      showToast(`🔥 Hidden Goal Quest unlocked: ${quest.name}`);
     }
 
-    function chooseRepeatExercise(coreIdx) {
-      const q = state.daily.coreQuests[coreIdx];
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-      state.daily.overtimeQuest = {
-        name: `Repeat: ${ex.tiers[q.tierIdx]}`,
-        skill: ex.skills[0],
-        target: `${q.target} ${ex.unitLabel}`,
-        completed: false
-      };
+    function repeatDailyExercise(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      q.completed = false;
+      q.progress = 0;
       closeStaminaChoiceModal();
       saveState();
       renderAll();
-      showToast(`🔁 Bonus Repeat Quest Added: ${ex.tiers[q.tierIdx]}`);
-    }
-
-    function completeOvertimeQuest() {
-      if (!state.daily.overtimeQuest || state.daily.overtimeQuest.completed) return;
-      state.daily.overtimeQuest.completed = true;
-      const skill = state.daily.overtimeQuest.skill || "Strength";
-      awardSkillXp(skill, 90);
-      awardSkillXp("Intelligence", 45);
-      awardGeneralXp(150);
-      if (state.features.survivalBars) {
-        state.player.stamina = Math.max(0, state.player.stamina - 30);
-      }
-      saveState();
-      renderAll();
-      showToast("🔥 Bonus Challenge Complete! +150 XP!");
-    }
-
-    function quickRefillVitality(label, amount) {
-      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + amount;
-      state.player.vitality = computeCurrentVitality();
-      saveState();
-      renderAll();
-      showToast(`💖 ${label}! +${amount} Vitality`);
+      switchView("quests", document.querySelectorAll(".nav-item")[0]);
+      showToast("🔁 Daily exercise reset for another round!");
     }
 
     function consumeHealthPotion(idx, halfOnly = false) {
-      const item = state.player.potions.health[idx];
-      if (halfOnly && item.amount === 1.0) {
-        item.amount = 0.5;
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + 15;
-        state.player.vitality = computeCurrentVitality();
-        showToast(`❤️ Drank half ${state.rewardConfig.healthName} (+15 Vitality). Remainder saved!`);
+      const p = state.player.potions.health[idx];
+      if (!p) return;
+      const boost = halfOnly ? 15 : Math.round(30 * (p.amount || 1));
+      if (halfOnly && p.amount > 0.5) {
+        p.amount = 0.5;
       } else {
-        const gain = item.amount === 0.5 ? 15 : 30;
         state.player.potions.health.splice(idx, 1);
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + gain;
-        state.player.vitality = computeCurrentVitality();
-        showToast(`❤️ Finished ${state.rewardConfig.healthName}! +${gain} Vitality`);
       }
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
+      selectedInventorySlot = null;
       saveState();
       renderAll();
+      showToast(`🧃 Restored +${boost} HP!`);
+    }
+
+    function buyEmergencyPotion(type) {
+      const cost = state.rewardConfig.staminaCost || 15;
+      const maxKey = type === "stamina" ? "staminaMax" : "healthMax";
+      const maxLimit = state.rewardConfig[maxKey] || 2;
+      const bought = state.player.shopBuysToday[type] || 0;
+
+      if (bought >= maxLimit) {
+        showToast(`Daily limit reached (${maxLimit}/${maxLimit}).`);
+        return;
+      }
+      if (state.player.goldBalance < cost) {
+        showToast(`Not enough Gold (need ${cost}g).`);
+        return;
+      }
+
+      state.player.goldBalance -= cost;
+      state.player.shopBuysToday[type] = bought + 1;
+      state.player.potions[type].push({
+        id: `${type}_buy_${Date.now()}`,
+        amount: 1,
+        expiresDayKey: getNextLocalDayKey(state.daily.dayKey)
+      });
+      saveState();
+      renderAll();
+      showToast(`🛒 Purchased ${type === "stamina" ? state.rewardConfig.staminaName : state.rewardConfig.healthName}!`);
     }
 
     function logPowerNap() {
@@ -2840,40 +2878,55 @@
       state.player.vitality = computeCurrentVitality();
       saveState();
       renderAll();
-      showToast("😴 20-min Power Nap logged! +25 Vitality");
+      showToast("😴 20-min Power Nap logged! +25 HP restored.");
     }
 
-    function buyEmergencyPotion(type) {
-      const maxCap = type === "stamina" ? (state.rewardConfig.staminaMax || 2) : (state.rewardConfig.healthMax || 2);
-      if (state.player.shopBuysToday[type] >= maxCap) {
-        showToast(`Daily emergency purchase limit (${maxCap}/day) reached!`);
-        return;
-      }
-      if (state.player.potions[type].length >= maxCap) {
-        showToast(`Inventory full (Max ${maxCap})!`);
-        return;
-      }
-      const cost = type === "stamina" ? state.rewardConfig.staminaCost : state.rewardConfig.healthCost;
-      if (state.player.goldBalance < cost) {
-        showToast("Not enough Gold!");
-        return;
-      }
-      state.player.goldBalance -= cost;
-      state.player.shopBuysToday[type] += 1;
-      grantPotion(type);
+    function quickRefillVitality(label, boost) {
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
       saveState();
       renderAll();
-      showToast(`🪙 Purchased extra ${type === "stamina" ? state.rewardConfig.staminaName : state.rewardConfig.healthName}!`);
+      showToast(`💚 ${label}: +${boost} HP restored!`);
     }
 
     function spendGoldPrompt() {
-      const amtStr = prompt(`Enter amount of Gold to spend on your hobby/want (Available: ${state.player.goldBalance}):`);
-      const amt = parseInt(amtStr, 10);
-      if (!amt || amt <= 0 || amt > state.player.goldBalance) return;
-      state.player.goldBalance -= amt;
+      if (state.player.goldBalance <= 0) {
+        showToast("Your wallet is empty.");
+        return;
+      }
+      document.getElementById("spendGoldAvailable").textContent = `${state.player.goldBalance} Gold`;
+      const amountInput = document.getElementById("spendGoldAmount");
+      amountInput.value = "";
+      amountInput.max = state.player.goldBalance;
+      document.getElementById("spendGoldNote").value = "";
+      document.getElementById("spendGoldModal").classList.add("active");
+      setTimeout(() => amountInput.focus(), 50);
+    }
+
+    function closeSpendGoldModal() {
+      document.getElementById("spendGoldModal").classList.remove("active");
+    }
+
+    function confirmSpendGold() {
+      const amount = Math.floor(Number(document.getElementById("spendGoldAmount").value));
+      const note = document.getElementById("spendGoldNote").value.trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast("Enter a valid Gold amount greater than 0.");
+        return;
+      }
+      if (amount > state.player.goldBalance) {
+        showToast(`Not enough Gold (balance: ${state.player.goldBalance}g).`);
+        return;
+      }
+
+      state.player.goldBalance -= amount;
       saveState();
       renderAll();
-      showToast(`🛍️ Spent ${amt} Gold on real-world reward!`);
+      closeSpendGoldModal();
+      showToast(note
+        ? `🪙 Spent ${amount} Gold on "${note}"!`
+        : `🪙 Spent ${amount} Gold on your real-world hobby budget!`);
     }
 
     function openLootBox() {
@@ -2881,190 +2934,100 @@
       state.player.lootboxReady = false;
       state.player.weeklyDaysCompleted = 0;
 
-      const drop = LOOT_COUPONS[Math.floor(Math.random() * LOOT_COUPONS.length)];
-      if (drop.bonusGold) {
-        state.player.goldBalance += drop.bonusGold;
-      } else {
-        state.player.activeCoupons.push({
-          id: Date.now(),
-          icon: drop.icon || "🎟️",
-          rarity: drop.rarity,
-          type: drop.type || "snack",
-          sellValue: drop.sellValue || 10,
-          vitBoost: drop.vitBoost || 20,
-          name: drop.name
-        });
-      }
+      const epics = LOOT_COUPONS.filter(c => c.rarity === "Epic");
+      const reward = epics[Math.floor(Math.random() * epics.length)] || LOOT_COUPONS[LOOT_COUPONS.length - 1];
+      state.player.activeCoupons.push({ ...reward });
+
       saveState();
       renderAll();
-      showToast(`🎁 Loot Box Opened: ${drop.icon || "🎟️"} [${drop.rarity}] ${drop.name}!`);
-    }
-
-    function equipOrUseCoupon(idx) {
-      const c = state.player.activeCoupons.splice(idx, 1)[0];
-      if (!c) return;
-      selectedInventorySlot = null;
-
-      if (c.type === "outing") {
-        state.player.activeEvent = { ...c };
-        showToast(`🎉 Equipped Outing Quest: ${c.name} (check Quests tab!)`);
-      } else {
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + (c.vitBoost || 20);
-        state.player.vitality = computeCurrentVitality();
-        showToast(`${c.icon || "🎟️"} Enjoyed ${c.name}! +${c.vitBoost || 20} Vitality`);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function sellCouponForGold(idx) {
-      const c = state.player.activeCoupons.splice(idx, 1)[0];
-      if (!c) return;
-      selectedInventorySlot = null;
-      const val = c.sellValue || 10;
-      state.player.goldBalance += val;
-      saveState();
-      renderAll();
-      showToast(`🪙 Sold ${c.name} for +${val} Gold!`);
-    }
-
-    function completeActiveEvent() {
-      if (!state.player.activeEvent) return;
-      const ev = state.player.activeEvent;
-      state.player.activeEvent = null;
-      const boost = ev.vitBoost || 35;
-      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
-      state.player.vitality = computeCurrentVitality();
-      awardSkillXp("Vitality", 60);
-      awardGeneralXp(80);
-      saveState();
-      renderAll();
-      showToast(`🎉 Outing Complete: ${ev.name}! +${boost} Vitality & +80 XP`);
-    }
-
-    function redeemCoupon(idx) {
-      equipOrUseCoupon(idx);
+      showLevelUpModal(
+        "EPIC LOOT BOX!",
+        "5 active days completed! You unlocked a guaranteed Epic reward:",
+        [reward]
+      );
     }
 
     /* ==========================================================================
-       UI RENDERING
+       RENDERING ENGINE (HUD, QUESTS, STATS, INVENTORY & COUPONS)
        ========================================================================== */
     function renderAll() {
+      renderHud();
+      renderQuests();
+      renderStats();
+      renderInventory();
+      renderSettings();
+    }
+
+    function renderHud() {
       document.getElementById("hudLevel").textContent = `LV. ${state.player.level}`;
       document.getElementById("hudUserName").textContent = state.profile.name || "Adventurer";
       document.getElementById("hudRankTitle").textContent = getRankTitle(state.player.level);
-      document.getElementById("hudGold").textContent = state.player.goldBalance;
-      document.getElementById("hudGoldPill").style.display = state.features.gold ? "flex" : "none";
 
       const reqXp = state.player.level * 500;
-      document.getElementById("hudXpBar").style.width = `${Math.min(100, (state.player.generalXp / reqXp) * 100)}%`;
+      const pct = Math.min(100, Math.round((state.player.generalXp / reqXp) * 100));
+      document.getElementById("hudXpBar").style.width = `${pct}%`;
       document.getElementById("hudXpText").textContent = `${state.player.generalXp}/${reqXp}`;
 
+      const goldPill = document.getElementById("hudGoldPill");
+      if (goldPill) {
+        goldPill.style.display = state.features.gold ? "flex" : "none";
+        document.getElementById("hudGold").textContent = state.player.goldBalance;
+      }
+
       const surv = document.getElementById("hudSurvivalBars");
-      surv.style.display = state.features.survivalBars ? "grid" : "none";
-      if (state.features.survivalBars) {
+      if (surv) {
+        surv.style.display = state.features.survivalBars ? "grid" : "none";
         document.getElementById("hudStaminaBar").style.width = `${state.player.stamina}%`;
         document.getElementById("hudStaminaVal").textContent = state.player.stamina;
         state.player.vitality = computeCurrentVitality();
         document.getElementById("hudVitalityBar").style.width = `${state.player.vitality}%`;
         document.getElementById("hudVitalityVal").textContent = state.player.vitality;
       }
-
-      renderCoreQuests();
-      renderSideQuests();
-      renderOvertimeQuest();
-      renderStats();
-      renderInventory();
-      renderSettings();
     }
 
-    function getDynamicIncrementButtons(q, idx, unitLabel) {
-      if (q.completed) {
-        return `<button class="btn btn-sm btn-primary" disabled>✓ Done</button>`;
-      }
-
-      const remaining = Number((q.target - q.progress).toFixed(1));
-      let buttonsHtml = "";
-
-      if (unitLabel === "min") {
-        if (remaining > 0.5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 0.5)">+0.5</button>`;
-        }
-        if (remaining > 1) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 1)">+1</button>`;
-        }
-        if (remaining > 2) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-        return buttonsHtml;
-      }
-
-      if (q.target <= 5) {
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else if (q.target <= 10) {
-        if (remaining > 2) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else if (q.target < 15) {
-        if (remaining > 5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else {
-        if (remaining > 5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-        }
-        if (remaining > 10) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      }
-
-      return buttonsHtml;
-    }
-
-    function renderCoreQuests() {
+    function renderQuests() {
+      // Debuff banner
       const debuffBanner = document.getElementById("debuffBanner");
       if (state.player.activeDebuff) {
         const d = state.player.activeDebuff;
+        const label = d.type === "sick" ? "🤒 Sick Debuff Active" : "🩸 Period Debuff Active";
         debuffBanner.style.display = "flex";
-        debuffBanner.innerHTML = `
-          <span>${d.type === "sick" ? "🤒 Sick Debuff" : "🩸 Period Debuff"} active (until ${d.expiresDayKey}) — targets eased to 60%</span>
-          <button class="btn btn-sm" onclick="clearDebuff()">Clear</button>
-        `;
+        debuffBanner.innerHTML = `<span><strong>${label}</strong> — Targets eased to 60% until ${d.expiresDayKey}</span><button class="btn btn-sm" onclick="clearDebuff()">Clear</button>`;
       } else {
         debuffBanner.style.display = "none";
       }
 
-      const lowVitBanner = document.getElementById("lowVitalityBanner");
+      // Low Vitality / HP comfort alert
+      const lowBanner = document.getElementById("lowVitalityBanner");
       if (state.features.survivalBars && state.player.vitality <= 25) {
-        lowVitBanner.style.display = "flex";
-        lowVitBanner.innerHTML = `
-          <div><strong>⚠️ Low Mental Battery (${state.player.vitality}):</strong> Ready to do something fun or restorative?</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="quickRefillVitality('Long Hot Shower', 20)">🚿 Shower (+20)</button>
-            <button class="btn btn-sm" onclick="quickRefillVitality('Morning Coffee / Tea', 15)">☕ Brew (+15)</button>
-            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[2])">🎒 Open Inventory</button>
+        lowBanner.style.display = "flex";
+        lowBanner.innerHTML = `
+          <div><strong>⚠️ Low Health (${state.player.vitality} HP):</strong> Your mental battery is running low. Ready to do something fun or restorative?</div>
+          <div class="btn-group">
+            <button class="btn btn-sm" onclick="quickRefillVitality('Long hot shower', 20)">🚿 Shower (+20)</button>
+            <button class="btn btn-sm" onclick="quickRefillVitality('Warm coffee / tea break', 15)">☕ Brew (+15)</button>
+            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[2])">🎒 Pouch</button>
           </div>
         `;
       } else {
-        lowVitBanner.style.display = "none";
+        lowBanner.style.display = "none";
       }
 
+      // Active Special Event (Outing Coupon)
       const evWrap = document.getElementById("activeEventWrapper");
+      const evContainer = document.getElementById("activeEventContainer");
       if (state.player.activeEvent) {
         const ev = state.player.activeEvent;
         evWrap.style.display = "block";
-        document.getElementById("activeEventContainer").innerHTML = `
-          <div class="card" style="border-color: var(--gold-color);">
+        evContainer.innerHTML = `
+          <div class="card" style="border-color: var(--accent-secondary);">
             <div class="quest-top">
-              <div>
-                <div class="quest-name">${ev.icon || "🎉"} ${ev.name}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">[${ev.rarity}] Special Event • +${ev.vitBoost || 35} Vitality</div>
-              </div>
-              <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">Complete</button>
+              <div class="quest-name">${ev.icon || "🎉"} ${ev.name}</div>
+              <span class="tag">${ev.rarity}</span>
+            </div>
+            <div class="quest-controls" style="margin-top:8px;">
+              <span style="font-size:0.75rem; color:var(--text-muted);">Completing grants +${ev.vitBoost || 30} HP</span>
+              <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">✅ Complete Event</button>
             </div>
           </div>
         `;
@@ -3072,115 +3035,131 @@
         evWrap.style.display = "none";
       }
 
-      const container = document.getElementById("coreQuestsContainer");
+      // Daily Core Quests
+      const coreContainer = document.getElementById("coreQuestsContainer");
       const doneCount = state.daily.coreQuests.filter(q => q.completed).length;
-      const maxSets = state.player.level >= 8 ? 3 : state.player.level >= 5 ? 2 : 1;
-      document.getElementById("coreProgressSummary").textContent = `${doneCount} / 4 Done${isGymDayToday() ? " • Gym Day" : ""}`;
+      document.getElementById("coreProgressSummary").textContent = `${doneCount} / ${state.daily.coreQuests.length} Done`;
 
-      container.innerHTML = state.daily.coreQuests.map((q, idx) => {
+      const maxSets = state.player.level >= 8 ? 3 : state.player.level >= 5 ? 2 : 1;
+
+      coreContainer.innerHTML = state.daily.coreQuests.map((q, idx) => {
         const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-        const variantName = ex.tiers[q.tierIdx];
+        if (!ex) return "";
         const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-        const hasProgress = q.progress > 0 || q.completed;
-        const dispProg = ex.unitLabel === "min" ? Number(q.progress.toFixed(1)) : q.progress;
-        const setsDone = q.setsDone || (q.completed ? 1 : 0);
-        const canBonusSet = q.completed && setsDone < maxSets;
+        const tagClass = `tag-${q.primaryAttr.slice(0, 3).toLowerCase()}`;
+        const doneSets = q.setsDone || (q.completed ? 1 : 0);
+
+        let actionBtns = "";
+        if (!q.completed) {
+          if (ex.unitLabel === "min") {
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 0.5)">+0.5</button>`;
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 1)">+1</button>`;
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
+          } else if (q.target >= 15) {
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
+          } else if (q.target >= 11) {
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+          } else if (q.target >= 6) {
+            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
+          }
+          actionBtns += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${q.target})">Complete</button>`;
+        } else if (doneSets < maxSets) {
+          actionBtns += `<button class="btn btn-sm btn-primary" onclick="startBonusSet(${idx})">➕ Bonus Set #${doneSets + 1}</button>`;
+        }
+
+        const resetBtn = (q.progress > 0 || q.completed)
+          ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset progress">↺</button>`
+          : "";
 
         return `
           <div class="card ${q.completed ? "completed" : ""}">
             <div class="quest-top">
               <div>
-                <div class="quest-name">${variantName}</div>
-                <div style="font-size: 0.74rem; color: var(--text-muted);">
-                  Tier ${q.tierIdx} • ${ex.muscle} • -${ex.staminaCost} Stamina${maxSets > 1 ? ` • Set ${Math.max(1, setsDone)}/${maxSets}` : ""}
+                <div class="quest-name">${ex.tiers[q.tierIdx]}</div>
+                <div class="quest-meta" style="margin-top:4px;">
+                  <span class="tag ${tagClass}">${q.primaryAttr}</span>
+                  <span class="tag">Tier ${q.tierIdx}</span>
+                  <span class="tag">${ex.muscle}</span>
+                  ${state.features.survivalBars ? `<span class="tag">-${ex.staminaCost} STM</span>` : ""}
+                  ${maxSets > 1 ? `<span class="tag">Set ${doneSets}/${maxSets}</span>` : ""}
                 </div>
               </div>
-              <span class="tag tag-${ex.skills[0].slice(0,3).toLowerCase()}">${ex.skills[0]}</span>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Step down">⬇</button>
+                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Step up">⬆</button>
+                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll">🎲</button>
+              </div>
             </div>
-
-            <div class="quest-meta">
-              <span class="tag">1° ${ex.skills[0]} (60%)</span>
-              <span class="tag">2° ${ex.skills[1]} (25%)</span>
-              <span class="tag">3° ${ex.skills[2]} (15%)</span>
-            </div>
-
             <div class="quest-progress-row">
-              <div class="bar-track" style="height: 10px;">
-                <div class="bar-fill" style="width: ${pct}%; background: var(--accent-primary);"></div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%; background:var(--accent-primary);"></div>
               </div>
-              <span style="font-size: 0.8rem; font-weight: 700; min-width: 72px; text-align: right;">
-                ${dispProg} / ${q.target} ${ex.unitLabel}
-              </span>
+              <span class="bar-val" style="width:auto;">${q.progress} / ${q.target} ${ex.unitLabel}</span>
             </div>
-
             <div class="quest-controls">
-              <div class="btn-group">
-                ${getDynamicIncrementButtons(q, idx, ex.unitLabel)}
-                ${canBonusSet ? `<button class="btn btn-sm" onclick="startBonusSet(${idx})">➕ Bonus Set (${setsDone === 1 ? "1.5x" : "2.0x"})</button>` : ""}
-                ${hasProgress ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset exercise progress & rollback rewards">↺</button>` : ""}
-              </div>
-              <div class="btn-group">
-                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Easier Regression" ${q.completed || q.tierIdx === 0 ? "disabled" : ""}>⬇️</button>
-                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Harder Progression" ${q.completed || q.tierIdx === 3 ? "disabled" : ""}>⬆️</button>
-                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll Exercise" ${q.completed ? "disabled" : ""}>🎲</button>
-              </div>
+              <div class="btn-group">${actionBtns}</div>
+              ${resetBtn}
             </div>
           </div>
         `;
       }).join("");
-    }
 
-    function renderSideQuests() {
-      const wrapper = document.getElementById("sideQuestsWrapper");
-      wrapper.style.display = state.features.sideQuests ? "block" : "none";
-      if (!state.features.sideQuests) return;
-
-      const container = document.getElementById("sideQuestsContainer");
-      container.innerHTML = state.daily.sideQuests.map((item, idx) => {
-        const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
-        return `
-          <div class="card ${item.completed ? "completed" : ""}">
+      // Overtime / Hidden Goal Quest
+      const otWrap = document.getElementById("overtimeWrapper");
+      const otContainer = document.getElementById("overtimeContainer");
+      if (state.daily.overtimeQuest) {
+        const ot = state.daily.overtimeQuest;
+        otWrap.style.display = "block";
+        otContainer.innerHTML = `
+          <div class="card ${ot.completed ? "completed" : ""}">
             <div class="quest-top">
-              <div>
-                <div class="quest-name">${sq.name}</div>
-                <div style="font-size: 0.74rem; color: var(--text-muted);">${sq.category} • Goal: ${sq.target}</div>
-              </div>
-              <button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})" ${item.completed ? "disabled" : ""}>
-                ${item.completed ? "✓ Done" : "Complete"}
-              </button>
+              <div class="quest-name">${ot.name}</div>
+              <span class="tag">${ot.skill || "Mastery"}</span>
             </div>
-            <div class="quest-meta" style="margin-bottom: 0;">
-              <span class="tag tag-${sq.skills[0].slice(0,3).toLowerCase()}">1° ${sq.skills[0]}</span>
-              <span class="tag">2° ${sq.skills[1]}</span>
-              <span class="tag">3° ${sq.skills[2]}</span>
-              ${sq.brewsHealth ? `<span class="tag tag-vit">+1 Potion Synergy</span>` : ""}
+            <div class="quest-controls" style="margin-top:8px;">
+              <span style="font-size:0.78rem; color:var(--text-secondary);">Target: ${ot.target}</span>
+              ${ot.completed
+                ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
+                : `<button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete (+150 XP)</button>`}
             </div>
           </div>
         `;
-      }).join("");
-    }
-
-    function renderOvertimeQuest() {
-      const wrap = document.getElementById("overtimeWrapper");
-      const ot = state.daily.overtimeQuest;
-      if (!ot) {
-        wrap.style.display = "none";
-        return;
+      } else {
+        otWrap.style.display = "none";
       }
-      wrap.style.display = "block";
-      document.getElementById("overtimeContainer").innerHTML = `
-        <div class="card ${ot.completed ? "completed" : ""}">
-          <div class="quest-top">
-            <div>
-              <div class="quest-name">${ot.name}</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">Goal: ${ot.target} • Skill: ${ot.skill || "Strength"}</div>
+
+      // Side Quests
+      const sideWrap = document.getElementById("sideQuestsWrapper");
+      const sideContainer = document.getElementById("sideQuestsContainer");
+      sideWrap.style.display = state.features.sideQuests ? "block" : "none";
+      if (state.features.sideQuests) {
+        sideContainer.innerHTML = (state.daily.sideQuests || []).map((item, idx) => {
+          const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
+          if (!sq) return "";
+          const skillTags = (sq.skills || []).map(sk => {
+            const cls = `tag-${sk.slice(0, 3).toLowerCase()}`;
+            return `<span class="tag ${cls}">${sk}</span>`;
+          }).join("");
+          return `
+            <div class="card ${item.completed ? "completed" : ""}">
+              <div class="quest-top">
+                <div>
+                  <div class="quest-name">${sq.name}</div>
+                  <div class="quest-meta" style="margin-top:4px;">
+                    <span class="tag">${sq.category}</span>
+                    <span class="tag">${sq.target}</span>
+                    ${skillTags}
+                  </div>
+                </div>
+                ${item.completed
+                  ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
+                  : `<button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})">Done</button>`}
+              </div>
             </div>
-            <button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()" ${ot.completed ? "disabled" : ""}>
-              ${ot.completed ? "✓ Claimed" : "Complete (+150 XP)"}
-            </button>
-          </div>
-        </div>
-      `;
+          `;
+        }).join("");
+      }
     }
 
     function renderStats() {
@@ -3188,16 +3167,16 @@
       const moodLabel = document.getElementById("statsMoodLabel");
       if (moodStatus && moodLabel) {
         if (state.player.moodCheckedInDayKey === state.daily.dayKey) {
-          moodStatus.textContent = `Logged today`;
-          moodLabel.textContent = `${state.player.moodEmoji || "🙂"} Starting HP: ${state.player.vitalityBase} (Now: ${state.player.vitality})`;
+          moodStatus.textContent = "Logged today";
+          moodLabel.textContent = `${state.player.moodEmoji || "🙂"} Current HP: ${state.player.vitality} / 100`;
         } else {
-          moodStatus.textContent = `Not logged today`;
-          moodLabel.textContent = `Check in to set your starting HP`;
+          moodStatus.textContent = "Not logged today";
+          moodLabel.textContent = "Check in to set your starting HP";
         }
       }
 
       const grid = document.getElementById("statsGridContainer");
-      const colorMap = {
+      const colors = {
         Strength: "var(--stat-str)",
         Endurance: "var(--stat-end)",
         Agility: "var(--stat-agi)",
@@ -3205,33 +3184,33 @@
         Vitality: "var(--stat-vit)",
         Intelligence: "var(--stat-int)"
       };
-
       grid.innerHTML = Object.entries(state.player.skills).map(([name, data]) => {
         const req = data.level * 250;
-        const pct = Math.min(100, (data.xp / req) * 100);
+        const pct = Math.min(100, Math.round((data.xp / req) * 100));
         return `
           <div class="stat-card">
             <div class="stat-card-header">
-              <span style="color: ${colorMap[name]};">${name}</span>
+              <span style="color:${colors[name]};">${name}</span>
               <span>Lv. ${data.level}</span>
             </div>
-            <div class="bar-track" style="height: 8px; margin-bottom: 4px;">
-              <div class="bar-fill" style="width: ${pct}%; background: ${colorMap[name]};"></div>
+            <div class="bar-track" style="margin-bottom:4px;">
+              <div class="bar-fill" style="width:${pct}%; background:${colors[name]};"></div>
             </div>
-            <div style="font-size: 0.7rem; color: var(--text-muted); text-align: right;">${data.xp} / ${req} XP</div>
+            <div style="font-size:0.7rem; color:var(--text-muted); text-align:right;">${data.xp} / ${req} XP</div>
           </div>
         `;
       }).join("");
 
-      const muscles = ["Push", "Pull", "Legs", "Core"];
-      document.getElementById("fatigueStatusCard").innerHTML = muscles.map(m => {
-        const cd = state.player.muscleCooldowns[m];
-        const resting = cd && cd > state.daily.dayKey;
+      const fatigueCard = document.getElementById("fatigueStatusCard");
+      const muscleGroups = ["Push", "Pull", "Legs", "Core"];
+      fatigueCard.innerHTML = muscleGroups.map(group => {
+        const cooldownDay = state.player.muscleCooldowns && state.player.muscleCooldowns[group];
+        const isResting = cooldownDay && cooldownDay > state.daily.dayKey;
         return `
-          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border-color); font-size: 0.85rem;">
-            <span><strong>${m}</strong> Muscle Group</span>
-            <span style="color: ${resting ? "var(--stat-end)" : "var(--stat-agi)"}; font-weight: 600;">
-              ${resting ? "⏳ Recovering (24h)" : "✅ Ready"}
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border-color); font-size:0.84rem;">
+            <span style="font-weight:700;">${group}</span>
+            <span style="color:${isResting ? "var(--stat-end)" : "var(--accent-primary)"}; font-weight:600;">
+              ${isResting ? `⏳ Resting until ${cooldownDay}` : "✅ Ready"}
             </span>
           </div>
         `;
@@ -3239,156 +3218,232 @@
     }
 
     function renderInventory() {
-      const pWrap = document.getElementById("potionsModuleWrapper");
-      pWrap.style.display = state.features.potions ? "block" : "none";
+      const potionsWrap = document.getElementById("potionsModuleWrapper");
+      potionsWrap.style.display = state.features.potions ? "block" : "none";
 
-      if (state.features.potions) {
-        const gridEl = document.getElementById("mcInventoryGrid");
-        const drawerEl = document.getElementById("mcInventoryDrawer");
-        const stmList = state.player.potions.stamina;
-        const vitList = state.player.potions.health;
-        const coupons = state.player.activeCoupons || [];
+      const grid = document.getElementById("mcInventoryGrid");
+      const drawer = document.getElementById("mcInventoryDrawer");
+      const slots = [];
 
-        const slots = [];
-        if (stmList.length > 0) {
-          slots.push({
-            key: "stm_stack",
-            kind: "stamina",
-            idx: 0,
-            icon: "⚡",
-            rarityClass: "rarity-potion",
-            label: "STM",
-            count: `×${stmList.length}`,
-            total: stmList.length
-          });
-        }
-        if (vitList.length > 0) {
-          const totalHealth = Number(vitList.reduce((acc, p) => acc + (p.amount ?? 1.0), 0).toFixed(1));
-          const hasPartial = vitList.some(p => p.amount === 0.5);
-          const countLabel = totalHealth === 0.5 ? "½" : `×${totalHealth}`;
-          slots.push({
-            key: "vit_stack",
-            kind: "health",
-            idx: hasPartial ? vitList.findIndex(p => p.amount === 0.5) : 0,
-            icon: "❤️",
-            rarityClass: "rarity-potion",
-            label: "HP",
-            count: countLabel,
-            total: totalHealth,
-            hasPartial
-          });
-        }
-        coupons.forEach((c, i) => slots.push({ key: `cp_${i}`, kind: "coupon", idx: i, icon: c.icon || "🎟️", rarityClass: `rarity-${(c.rarity || "common").toLowerCase()}`, label: (c.rarity || "C")[0], count: "×1", item: c }));
+      // Stack Stamina Potions
+      if (state.player.potions.stamina.length > 0) {
+        slots.push({
+          key: "potion_stamina",
+          icon: "⚡️",
+          count: `×${state.player.potions.stamina.length}`,
+          tag: "STM",
+          rarityClass: "rarity-potion",
+          title: state.rewardConfig.staminaName,
+          rarity: "Stamina Potion",
+          desc: "Restores +50 Stamina and lets you choose a Hidden Goal Quest or repeat a Daily Exercise.",
+          actionsHtml: `<button class="btn btn-sm btn-primary" onclick="consumeStaminaPotion(0)">⚡ Drink 1</button>`
+        });
+      }
 
-        const minSlots = Math.max(8, Math.ceil(slots.length / 4) * 4);
-        let gridHtml = slots.map(s => `
-          <div class="mc-slot ${s.rarityClass} ${selectedInventorySlot === s.key ? "selected" : ""}" onclick="selectInventorySlot('${s.key}')">
-            <span class="mc-slot-tag">${s.label}</span>
+      // Stack Health Potions
+      if (state.player.potions.health.length > 0) {
+        const totalAmt = state.player.potions.health.reduce((sum, p) => sum + (p.amount || 1), 0);
+        const firstIdx = 0;
+        const firstHalf = state.player.potions.health[firstIdx].amount === 0.5;
+        slots.push({
+          key: "potion_health",
+          icon: "❤️",
+          count: totalAmt % 1 === 0 ? `×${totalAmt}` : `${totalAmt}`,
+          tag: "HP",
+          rarityClass: "rarity-potion",
+          title: state.rewardConfig.healthName,
+          rarity: "Health Potion",
+          desc: "Restores mental capacity / HP (+30 full serving, +15 half serving).",
+          actionsHtml: `
+            <button class="btn btn-sm btn-primary" onclick="consumeHealthPotion(${firstIdx}, false)">❤️ Drink Full</button>
+            ${!firstHalf ? `<button class="btn btn-sm" onclick="consumeHealthPotion(${firstIdx}, true)">Drink Half</button>` : ""}
+          `
+        });
+      }
+
+      // Group identical coupons into stacks
+      const couponGroups = {};
+      (state.player.activeCoupons || []).forEach((c, idx) => {
+        const k = c.name;
+        if (!couponGroups[k]) couponGroups[k] = { sample: c, indices: [] };
+        couponGroups[k].indices.push(idx);
+      });
+
+      Object.values(couponGroups).forEach(group => {
+        const c = group.sample;
+        const count = group.indices.length;
+        const rClass = c.rarity === "Epic" ? "rarity-epic" : c.rarity === "Rare" ? "rarity-rare" : "rarity-common";
+        const isOuting = c.type === "outing";
+        const sellVal = c.sellValue || 10;
+        slots.push({
+          key: `coupon_${c.name}`,
+          icon: c.icon || "🎟️",
+          count: `×${count}`,
+          tag: c.rarity.slice(0, 3).toUpperCase(),
+          rarityClass: rClass,
+          title: c.name,
+          rarity: c.rarity,
+          desc: isOuting
+            ? `Equip this outing to your Quests tab as an active Special Event (+${c.vitBoost || 30} HP on completion).`
+            : `Redeem anytime to restore +${c.vitBoost || 15} HP, or sell for Gold.`,
+          actionsHtml: `
+            <button class="btn btn-sm btn-primary" onclick="useCoupon('${c.name.replace(/'/g, "\\'")}')">${isOuting ? "🎉 Equip Event" : "✨ Use / Enjoy"}</button>
+            <button class="btn btn-sm" onclick="sellCoupon('${c.name.replace(/'/g, "\\'")}', false)">Sell 1 (+${sellVal}g)</button>
+            ${count > 1 ? `<button class="btn btn-sm" onclick="sellCoupon('${c.name.replace(/'/g, "\\'")}', true)">Sell All (+${sellVal * count}g)</button>` : ""}
+          `
+        });
+      });
+
+      if (slots.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:0.8rem; color:var(--text-muted);">Your inventory pouch is empty. Complete quests to earn potions &amp; coupons!</div>`;
+        drawer.style.display = "none";
+      } else {
+        grid.innerHTML = slots.map(s => `
+          <div class="mc-slot ${s.rarityClass} ${selectedInventorySlot === s.key ? "selected" : ""}" onclick="selectInventorySlot('${s.key.replace(/'/g, "\\'")}')">
+            <span class="mc-slot-tag">${s.tag}</span>
             <span class="mc-slot-icon">${s.icon}</span>
             <span class="mc-slot-count">${s.count}</span>
           </div>
         `).join("");
 
-        for (let e = slots.length; e < minSlots; e++) {
-          gridHtml += `<div class="mc-slot" style="opacity:0.25; cursor:default;"></div>`;
-        }
-        gridEl.innerHTML = gridHtml;
-
-        const activeSlot = slots.find(s => s.key === selectedInventorySlot);
-        if (activeSlot) {
-          drawerEl.style.display = "block";
-          if (activeSlot.kind === "stamina") {
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">⚡ ${state.rewardConfig.staminaName} (×${activeSlot.total})</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Restores +50 Stamina &amp; unlocks a Hidden Goal Quest or Repeat Exercise.</div>
-              <button class="btn btn-sm btn-primary" onclick="consumeStaminaPotion(${activeSlot.idx})">Drink 1 Potion</button>
-            `;
-          } else if (activeSlot.kind === "health") {
-            const p = vitList[activeSlot.idx];
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">❤️ ${state.rewardConfig.healthName} (${activeSlot.count} total)</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Restores +${p.amount === 0.5 ? 15 : 30} Health (Mental Capacity / Mood).</div>
-              <div style="display:flex; gap:6px;">
-                ${p.amount === 1.0 ? `<button class="btn btn-sm" onclick="consumeHealthPotion(${activeSlot.idx}, true)">Drink Half (+15)</button>` : ""}
-                <button class="btn btn-sm btn-primary" onclick="consumeHealthPotion(${activeSlot.idx}, false)">Drink ${p.amount === 0.5 ? "Rest (0.5)" : "Full (1.0)"}</button>
-              </div>
-            `;
-          } else {
-            const c = activeSlot.item;
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">${c.icon || "🎟️"} ${c.name}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">[${c.rarity}] ${c.type === "outing" ? "Equips as an Active Special Event Quest on your main screen." : `Consumes for +${c.vitBoost || 20} Health (HP).`}</div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-primary" onclick="equipOrUseCoupon(${activeSlot.idx})">${c.type === "outing" ? "🎉 Equip Event" : "Use / Consume"}</button>
-                <button class="btn btn-sm" onclick="sellCouponForGold(${activeSlot.idx})">🪙 Sell (+${c.sellValue || 10}g)</button>
-              </div>
-            `;
-          }
+        const active = slots.find(s => s.key === selectedInventorySlot);
+        if (active) {
+          drawer.style.display = "block";
+          drawer.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>${active.icon} ${active.title}</strong>
+              <span class="tag">${active.rarity}</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:8px;">${active.desc}</div>
+            <div class="btn-group">${active.actionsHtml}</div>
+          `;
         } else {
-          drawerEl.style.display = "none";
+          drawer.style.display = "none";
         }
-
-        const stmMax = state.rewardConfig.staminaMax || 2;
-        const vitMax = state.rewardConfig.healthMax || 2;
-        document.getElementById("emergencyShopCard").innerHTML = `
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem;">Extra ${state.rewardConfig.staminaName} (${state.player.shopBuysToday.stamina}/${stmMax} today)</span>
-              <button class="btn btn-sm" onclick="buyEmergencyPotion('stamina')" ${state.player.shopBuysToday.stamina >= stmMax ? "disabled" : ""}>
-                🪙 ${state.rewardConfig.staminaCost}
-              </button>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem;">Extra ${state.rewardConfig.healthName} (${state.player.shopBuysToday.health}/${vitMax} today)</span>
-              <button class="btn btn-sm" onclick="buyEmergencyPotion('health')" ${state.player.shopBuysToday.health >= vitMax ? "disabled" : ""}>
-                🪙 ${state.rewardConfig.healthCost}
-              </button>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px dashed var(--border-color);">
-              <span style="font-size: 0.82rem;">😴 Log 20-Min Power Nap (+25 HP)</span>
-              <button class="btn btn-sm" onclick="logPowerNap()" ${state.player.napUsedToday ? "disabled" : ""}>
-                ${state.player.napUsedToday ? "Used Today" : "Log Nap"}
-              </button>
-            </div>
-          </div>
-        `;
       }
 
-      const gWrap = document.getElementById("goldModuleWrapper");
-      gWrap.style.display = state.features.gold ? "block" : "none";
-      if (state.features.gold) {
-        document.getElementById("walletBalanceDisplay").textContent = `${state.player.goldBalance} Gold`;
-        document.getElementById("monthlyGoldCapLabel").textContent = `${state.player.monthlyGoldEarned} / ${state.rewardConfig.monthlyGoldCap} Monthly Cap`;
-        const capPct = Math.min(100, (state.player.monthlyGoldEarned / state.rewardConfig.monthlyGoldCap) * 100);
-        document.getElementById("monthlyGoldBar").style.width = `${capPct}%`;
-      }
-
-      const lWrap = document.getElementById("lootboxModuleWrapper");
-      lWrap.style.display = state.features.lootbox ? "block" : "none";
-      if (state.features.lootbox) {
-        document.getElementById("weeklyStreakText").textContent = `${state.player.weeklyDaysCompleted} / 5 Days This Week`;
-        document.getElementById("lootboxCard").innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <div>
-              <div style="font-weight: 700; font-size: 0.9rem;">Weekly Reward Chest</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">Complete 5 Daily Core quests in a week to unlock</div>
-            </div>
-            <button class="btn btn-primary" onclick="openLootBox()" ${!state.player.lootboxReady ? "disabled" : ""}>
-              ${state.player.lootboxReady ? "🎁 Open Chest!" : "Locked"}
-            </button>
+      // Emergency Supply & Rest Shop
+      const shopCard = document.getElementById("emergencyShopCard");
+      const maxStm = state.rewardConfig.staminaMax || 2;
+      const maxHp = state.rewardConfig.healthMax || 2;
+      const cost = state.rewardConfig.staminaCost || 15;
+      shopCard.innerHTML = `
+        <div class="form-row">
+          <div>
+            <div class="form-label">⚡️ Buy ${state.rewardConfig.staminaName}</div>
+            <div class="form-desc">${state.player.shopBuysToday.stamina || 0} / ${maxStm} bought today</div>
           </div>
-          ${state.player.activeCoupons.length > 0 ? `
-            <div style="border-top: 1px dashed var(--border-color); padding-top: 8px;">
-              <div style="font-size: 0.75rem; font-weight: 700; margin-bottom: 6px;">Active Reward Coupons:</div>
-              ${state.player.activeCoupons.map((c, idx) => `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0;">
-                  <span style="font-size: 0.8rem;">[${c.rarity}] ${c.name}</span>
-                  <button class="btn btn-sm" onclick="redeemCoupon(${idx})">Redeem</button>
-                </div>
-              `).join("")}
-            </div>
-          ` : ""}
+          <button class="btn btn-sm" onclick="buyEmergencyPotion('stamina')">${cost}g</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">❤️ Buy ${state.rewardConfig.healthName}</div>
+            <div class="form-desc">${state.player.shopBuysToday.health || 0} / ${maxHp} bought today</div>
+          </div>
+          <button class="btn btn-sm" onclick="buyEmergencyPotion('health')">${cost}g</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">😴 20-Min Power Nap</div>
+            <div class="form-desc">Restores +25 HP (once per day)</div>
+          </div>
+          <button class="btn btn-sm btn-primary" ${state.player.napUsedToday ? "disabled" : ""} onclick="logPowerNap()">${state.player.napUsedToday ? "Used" : "Rest"}</button>
+        </div>
+      `;
+
+      // Gold Wallet
+      const goldWrap = document.getElementById("goldModuleWrapper");
+      goldWrap.style.display = state.features.gold ? "block" : "none";
+      const cap = state.rewardConfig.monthlyGoldCap || 1000;
+      const earned = state.player.monthlyGoldEarned || 0;
+      document.getElementById("walletBalanceDisplay").textContent = `${state.player.goldBalance} Gold`;
+      document.getElementById("monthlyGoldCapLabel").textContent = `${earned} / ${cap} Monthly Cap`;
+      document.getElementById("monthlyGoldBar").style.width = `${Math.min(100, Math.round((earned / cap) * 100))}%`;
+
+      // Weekly Loot Box
+      const lbWrap = document.getElementById("lootboxModuleWrapper");
+      lbWrap.style.display = state.features.lootbox ? "block" : "none";
+      document.getElementById("weeklyStreakText").textContent = `${state.player.weeklyDaysCompleted} / 5 Days This Week`;
+      const lbCard = document.getElementById("lootboxCard");
+      if (state.player.lootboxReady) {
+        lbCard.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🎁</div>
+            <div style="font-weight:700; margin-bottom:8px;">Epic Weekly Chest Ready!</div>
+            <button class="btn btn-primary" onclick="openLootBox()">Open Loot Box</button>
+          </div>
         `;
+      } else {
+        const pct = Math.min(100, Math.round((state.player.weeklyDaysCompleted / 5) * 100));
+        lbCard.innerHTML = `
+          <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Complete all Daily Core Quests on <strong>5 days</strong> to unlock a guaranteed <strong>Epic</strong> reward!</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:#c084fc;"></div></div>
+        `;
+      }
+    }
+
+    function useCoupon(name) {
+      const idx = state.player.activeCoupons.findIndex(c => c.name === name);
+      if (idx === -1) return;
+      const c = state.player.activeCoupons.splice(idx, 1)[0];
+      selectedInventorySlot = null;
+
+      if (c.type === "outing") {
+        state.player.activeEvent = c;
+        saveState();
+        renderAll();
+        switchView("quests", document.querySelectorAll(".nav-item")[0]);
+        showToast(`🎉 Equipped "${c.name}" to your Quests tab!`);
+      } else {
+        const boost = c.vitBoost || 15;
+        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+        state.player.vitality = computeCurrentVitality();
+        saveState();
+        renderAll();
+        showToast(`${c.icon || "✨"} Redeemed "${c.name}"! +${boost} HP`);
+      }
+    }
+
+    function completeActiveEvent() {
+      const ev = state.player.activeEvent;
+      if (!ev) return;
+      const boost = ev.vitBoost || 30;
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
+      state.player.activeEvent = null;
+      saveState();
+      renderAll();
+      showToast(`🎊 Completed "${ev.name}"! +${boost} HP restored!`);
+    }
+
+    function sellCoupon(name, sellAll = false) {
+      let soldCount = 0;
+      let goldGained = 0;
+      if (sellAll) {
+        const remaining = [];
+        state.player.activeCoupons.forEach(c => {
+          if (c.name === name) {
+            soldCount += 1;
+            goldGained += c.sellValue || 10;
+          } else {
+            remaining.push(c);
+          }
+        });
+        state.player.activeCoupons = remaining;
+      } else {
+        const idx = state.player.activeCoupons.findIndex(c => c.name === name);
+        if (idx !== -1) {
+          const c = state.player.activeCoupons.splice(idx, 1)[0];
+          soldCount = 1;
+          goldGained = c.sellValue || 10;
+        }
+      }
+      if (soldCount > 0) {
+        state.player.goldBalance = (state.player.goldBalance || 0) + goldGained;
+        selectedInventorySlot = null;
+        saveState();
+        renderAll();
+        showToast(`🪙 Sold ${soldCount}× "${name}" for +${goldGained} Gold!`);
       }
     }
 
@@ -3432,6 +3487,12 @@
       document.getElementById("cfgStaminaCost").value = state.rewardConfig.staminaCost;
       document.getElementById("cfgStaminaMax").value = state.rewardConfig.staminaMax || 2;
       document.getElementById("cfgHealthMax").value = state.rewardConfig.healthMax || 2;
+
+      document.getElementById("toggleSurvival").checked = state.features.survivalBars !== false;
+      document.getElementById("toggleSideQuests").checked = state.features.sideQuests !== false;
+      document.getElementById("togglePotions").checked = state.features.potions !== false;
+      document.getElementById("toggleGold").checked = state.features.gold !== false;
+      document.getElementById("toggleLootbox").checked = state.features.lootbox !== false;
     }
 
     /* ==========================================================================
@@ -3489,6 +3550,7 @@
       state.rewardConfig.healthName = healthName;
       state.rewardConfig.monthlyGoldCap = monthlyGoldCap;
       state.rewardConfig.staminaCost = staminaCost;
+      state.rewardConfig.healthCost = staminaCost;
       state.rewardConfig.staminaMax = staminaMax;
       state.rewardConfig.healthMax = healthMax;
 
