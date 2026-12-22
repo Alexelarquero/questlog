@@ -1058,6 +1058,28 @@
     </div>
   </div>
 
+  <!-- EXERCISE / HOLD TIMER MODAL -->
+  <div id="exerciseTimerModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px; text-align: center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;" id="timerModalTitle">⏱ Exercise Timer</h2>
+        <button class="btn btn-sm" onclick="closeExerciseTimer(true)">✕</button>
+      </div>
+      <div id="timerSideBadge" class="tag" style="display:none; margin:0 auto 8px; border-color:var(--accent-primary); color:var(--accent-primary);">Side 1 / 2 • Left</div>
+      <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;" id="timerStatusText">Ready — 5s prep countdown on Start/Resume</div>
+      <div class="display-font" style="font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-primary); margin: 6px 0;" id="timerClockDisplay">00:00</div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;" id="timerTargetLabel">Target: 00:00</div>
+      <div class="bar-track" style="height: 10px; margin-bottom: 14px;">
+        <div class="bar-fill" id="timerProgressBar" style="width: 0%; background: var(--accent-primary);"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="timerStartPauseBtn" onclick="toggleExerciseTimer()">▶ Start</button>
+        <button class="btn" onclick="resetExerciseTimer()">↺ Reset</button>
+        <button class="btn" onclick="closeExerciseTimer(true)">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NOTIFICATION TOAST -->
   <div id="toast" class="toast"></div>
 
@@ -1707,7 +1729,7 @@
       // PERCEPTION PRIMARY
       {
         id: "single_leg_balance", name: "Eyes-Closed Single-Leg Balance", family: "Proprioception", muscle: "CNS", fatigue: 1,
-        skills: ["Perception", "Agility", "Intelligence"], baseUnit: 20, unitLabel: "sec", staminaCost: 12,
+        skills: ["Perception", "Agility", "Intelligence"], baseUnit: 20, unitLabel: "sec", staminaCost: 12, perSide: true,
         equipmentReq: [],
         tiers: ["Eyes-Open Single Leg", "Eyes-Open Head Turns", "Eyes-Closed Single Leg", "Eyes-Closed Cushion / Pad"]
       },
@@ -2792,37 +2814,23 @@
       if (!q) return;
       q.completed = false;
       q.progress = 0;
-      saveState();
-      renderAll();
-      showToast(`🔥 Bonus Set #${(q.setsDone || 1) + 1} unlocked!`);
-    }
-
-    function resetCoreQuest(index) {
-      const q = state.daily.coreQuests[index];
-      if (!q) return;
-      if (q.completed && q.rewardRecord) {
-        const rec = q.rewardRecord;
-        deductGeneralXp(rec.totalXp);
-        if (rec.skills) {
-          deductSkillXp(rec.skills[0], rec.primaryXp);
-          deductSkillXp(rec.skills[1], rec.secXp);
-          deductSkillXp(rec.skills[2], rec.tertXp);
-        }
-        if (rec.goldEarned) {
-          state.player.goldBalance = Math.max(0, state.player.goldBalance - rec.goldEarned);
-          state.player.monthlyGoldEarned = Math.max(0, (state.player.monthlyGoldEarned || 0) - rec.goldEarned);
-        }
-        if (rec.staminaCost) {
-          state.player.stamina = Math.min(getMaxStamina(), state.player.stamina + rec.staminaCost);
-        }
-        q.setsDone = Math.max(0, (q.setsDone || 1) - 1);
-      }
-      q.progress = 0;
+      q.sideDone = false;
       q.completed = false;
       q.rewardRecord = null;
       saveState();
       renderAll();
       showToast("↺ Quest reset and rewards rolled back.");
+    }
+
+    function completeQuestSide(index) {
+      const q = state.daily.coreQuests[index];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+      q.sideDone = true;
+      q.progress = 0;
+      saveState();
+      renderAll();
+      showToast(`🔁 Side 1 complete for ${ex.tiers[q.tierIdx]}! Now do Side 2 (Right).`);
     }
 
     function completeSideQuest(index) {
@@ -3177,24 +3185,31 @@
 
         let actionBtns = "";
         if (!q.completed) {
-          if (ex.unitLabel === "min") {
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 0.5)">+0.5</button>`;
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 1)">+1</button>`;
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
-          } else if (q.target >= 15) {
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
-          } else if (q.target >= 11) {
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-          } else if (q.target >= 6) {
-            actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
+          if (ex.unitLabel !== "min" && ex.unitLabel !== "sec") {
+            if (q.target >= 15) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
+            } else if (q.target >= 11) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+            } else if (q.target >= 6) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
+            }
           }
-          actionBtns += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${q.target})">Complete</button>`;
+          if (ex.perSide && !q.sideDone) {
+            actionBtns += `<button class="btn btn-sm btn-primary" onclick="completeQuestSide(${idx})">Side 1 Done</button>`;
+          } else {
+            actionBtns += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${q.target})">Complete</button>`;
+          }
         } else if (doneSets < maxSets) {
           actionBtns += `<button class="btn btn-sm btn-primary" onclick="startBonusSet(${idx})">➕ Bonus Set #${doneSets + 1}</button>`;
         }
 
-        const resetBtn = (q.progress > 0 || q.completed)
+        const isTimed = ex.unitLabel === "sec" || ex.unitLabel === "min";
+        const timerBtn = (!q.completed && isTimed)
+          ? `<button class="btn btn-sm" onclick="openExerciseTimer(${idx})" title="Open timer">⏱ Timer</button>`
+          : "";
+
+        const resetBtn = (q.progress > 0 || q.sideDone || q.completed)
           ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset progress">↺</button>`
           : "";
 
@@ -3207,6 +3222,7 @@
                   <span class="tag ${tagClass}">${q.primaryAttr}</span>
                   <span class="tag">Tier ${q.tierIdx}</span>
                   <span class="tag">${ex.muscle}</span>
+                  ${ex.perSide ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${q.sideDone ? "Side 2/2 (Right)" : "Side 1/2 (Left)"}</span>` : ""}
                   ${state.features.survivalBars ? `<span class="tag">-${ex.staminaCost} STM</span>` : ""}
                   ${maxSets > 1 ? `<span class="tag">Set ${doneSets}/${maxSets}</span>` : ""}
                 </div>
@@ -3224,7 +3240,7 @@
               <span class="bar-val" style="width:auto;">${q.progress} / ${q.target} ${ex.unitLabel}</span>
             </div>
             <div class="quest-controls">
-              <div class="btn-group">${actionBtns}</div>
+              <div class="btn-group">${timerBtn}${actionBtns}</div>
               ${resetBtn}
             </div>
           </div>
@@ -3238,16 +3254,18 @@
         const ot = state.daily.overtimeQuest;
         otWrap.style.display = "block";
         otContainer.innerHTML = `
-          <div class="card ${ot.completed ? "completed" : ""}">
+          <div class="card ${ot.completed ? "completed" : ""}" style="border-color: var(--accent-secondary);">
             <div class="quest-top">
-              <div class="quest-name">${ot.name}</div>
-              <span class="tag">${ot.skill || "Mastery"}</span>
-            </div>
-            <div class="quest-controls" style="margin-top:8px;">
-              <span style="font-size:0.78rem; color:var(--text-secondary);">Target: ${ot.target}</span>
+              <div>
+                <div class="quest-name">🔥 ${ot.name}</div>
+                <div class="quest-meta" style="margin-top:4px;">
+                  <span class="tag tag-${(ot.skill || "Strength").slice(0, 3).toLowerCase()}">${ot.skill || "Strength"}</span>
+                  <span class="tag">${ot.target}</span>
+                </div>
+              </div>
               ${ot.completed
                 ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
-                : `<button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete (+150 XP)</button>`}
+                : `<button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete</button>`}
             </div>
           </div>
         `;
@@ -4027,6 +4045,177 @@
       el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    /* ==========================================================================
+       EXERCISE / HOLD TIMER (5s Prep Countdown, Persistent & Per-Side Support)
+       ========================================================================== */
+    let timerState = {
+      questIdx: null,
+      intervalId: null,
+      mode: "idle", // "idle" | "prep" | "running" | "paused"
+      prepLeft: 5,
+      elapsedSec: 0,
+      targetSec: 60,
+      perSide: false,
+      currentSide: 1 // 1 = Left, 2 = Right
+    };
+
+    function formatTimerSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function openExerciseTimer(index) {
+      const q = state.daily.coreQuests[index];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+
+      clearInterval(timerState.intervalId);
+      const isMin = ex.unitLabel === "min";
+      const targetSec = isMin ? Math.round(q.target * 60) : Math.round(q.target);
+      const perSide = !!ex.perSide;
+      const currentSide = perSide && q.sideDone ? 2 : 1;
+      const sideElapsed = Math.min(targetSec, Math.round((q.progress || 0) * (isMin ? 60 : 1)));
+
+      timerState = {
+        questIdx: index,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec: sideElapsed,
+        targetSec,
+        perSide,
+        currentSide
+      };
+
+      document.getElementById("timerModalTitle").textContent = `⏱ ${ex.tiers[q.tierIdx]}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function updateTimerUi() {
+      const badge = document.getElementById("timerSideBadge");
+      const status = document.getElementById("timerStatusText");
+      const clock = document.getElementById("timerClockDisplay");
+      const targetEl = document.getElementById("timerTargetLabel");
+      const bar = document.getElementById("timerProgressBar");
+      const btn = document.getElementById("timerStartPauseBtn");
+
+      if (timerState.perSide) {
+        badge.style.display = "inline-block";
+        badge.textContent = timerState.currentSide === 1 ? "Side 1 / 2 • Left" : "Side 2 / 2 • Right";
+      } else {
+        badge.style.display = "none";
+      }
+
+      if (timerState.mode === "prep") {
+        status.textContent = `Get ready (${timerState.perSide ? (timerState.currentSide === 1 ? "Left side" : "Right side") : "Starting"})...`;
+        clock.textContent = `${timerState.prepLeft}s`;
+        btn.textContent = "⏸ Pause";
+      } else if (timerState.mode === "running") {
+        status.textContent = "Active — timer is running";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = "⏸ Pause";
+      } else if (timerState.mode === "paused") {
+        status.textContent = "Paused — 5s countdown on Resume";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = "▶ Resume";
+      } else {
+        status.textContent = timerState.perSide && timerState.currentSide === 2
+          ? "Side 1 done! Ready for Side 2 (5s prep)"
+          : "Ready — 5s prep countdown on Start";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = timerState.elapsedSec > 0 ? "▶ Resume" : "▶ Start";
+      }
+
+      targetEl.textContent = `Remaining of ${formatTimerSec(timerState.targetSec)}${timerState.perSide ? " (per side)" : ""}`;
+      const pct = Math.min(100, Math.round((timerState.elapsedSec / Math.max(1, timerState.targetSec)) * 100));
+      bar.style.width = `${pct}%`;
+    }
+
+    function persistTimerProgress() {
+      const q = state.daily.coreQuests[timerState.questIdx];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+      const val = ex.unitLabel === "min"
+        ? Number((timerState.elapsedSec / 60).toFixed(2))
+        : timerState.elapsedSec;
+      if (timerState.perSide) {
+        q.sideDone = timerState.currentSide === 2;
+      }
+      q.progress = Math.min(q.target, val);
+      saveState();
+      renderAll();
+    }
+
+    function toggleExerciseTimer() {
+      if (timerState.mode === "running" || timerState.mode === "prep") {
+        clearInterval(timerState.intervalId);
+        timerState.mode = "paused";
+        persistTimerProgress();
+        updateTimerUi();
+        return;
+      }
+
+      timerState.mode = "prep";
+      timerState.prepLeft = 5;
+      updateTimerUi();
+      timerState.intervalId = setInterval(() => {
+        if (timerState.mode === "prep") {
+          timerState.prepLeft -= 1;
+          if (timerState.prepLeft <= 0) {
+            timerState.mode = "running";
+            if (navigator.vibrate) navigator.vibrate(120);
+          }
+          updateTimerUi();
+          return;
+        }
+        if (timerState.mode === "running") {
+          timerState.elapsedSec += 1;
+          persistTimerProgress();
+          updateTimerUi();
+
+          if (timerState.elapsedSec >= timerState.targetSec) {
+            clearInterval(timerState.intervalId);
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+
+            if (timerState.perSide && timerState.currentSide === 1) {
+              timerState.currentSide = 2;
+              timerState.elapsedSec = 0;
+              timerState.mode = "idle";
+              persistTimerProgress();
+              updateTimerUi();
+              showToast("🔁 Side 1 complete! Switch sides and press Start for Side 2.");
+            } else {
+              const idx = timerState.questIdx;
+              closeExerciseTimer(false);
+              completeCoreQuest(idx);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function resetExerciseTimer() {
+      clearInterval(timerState.intervalId);
+      timerState.mode = "idle";
+      timerState.elapsedSec = 0;
+      timerState.prepLeft = 5;
+      if (timerState.perSide) timerState.currentSide = 1;
+      persistTimerProgress();
+      updateTimerUi();
+    }
+
+    function closeExerciseTimer(saveProgress = true) {
+      clearInterval(timerState.intervalId);
+      timerState.intervalId = null;
+      if (saveProgress && timerState.questIdx !== null) {
+        persistTimerProgress();
+      }
+      document.getElementById("exerciseTimerModal").classList.remove("active");
     }
 
     init();
