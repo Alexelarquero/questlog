@@ -1,0 +1,22 @@
+id,name,family,muscle,fatigue,primarySkill,secondarySkill,tertiarySkill,baseUnit,unitLabel,staminaCost,equipmentReq,tier0,tier1,tier2,tier3
+pushups,Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Vitality,10,reps,22,,Wall Push-Ups,Incline / Knee Push-Ups,Standard Push-Ups,Diamond / Archer Push-Ups
+pullups,Pull-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,5,reps,25,pullup_bar,Scapular Pulls,Band-Assisted / Negative Pull-Ups,Standard Pull-Ups,L-Sit / Archer Pull-Ups
+squats,Squats,Squat Pattern,Legs,2,Strength,Endurance,Vitality,10,reps,20,,Chair-Assisted Squats,Bodyweight Squats,Goblet / Split Squats,Cossack / Pistol Squats
+rows,Inverted Rows,Horizontal Pull,Pull,2,Strength,Endurance,Vitality,8,reps,20,,Doorframe / Towel Rows,High-Incline Table Rows,Flat Inverted Rows,Single-Arm Rows
+dips,Dips,Vertical Push,Push,3,Strength,Endurance,Vitality,6,reps,24,rings;parallettes,Bench Dips (Knees Bent),Bench Dips (Legs Straight),Parallel Bar / Chair Dips,Ring / Korean Dips
+hinges,Hinges / RDLs,Hinge Pattern,Legs,2,Strength,Perception,Vitality,10,reps,20,,Glute Bridges,Bodyweight Good Mornings,Single-Leg RDLs,Nordic Hamstring Curls
+kettlebell_swings,Kettlebell / DB Swings,Hinge Power,Legs,2,Strength,Endurance,Agility,12,reps,22,kettlebell,Bodyweight Hinge Drill,Light Two-Hand Swing,Standard Two-Hand Swing,Single-Arm Swing
+running,Running,Locomotion,Full Body,2,Endurance,Agility,Vitality,1,km,25,,Brisk Walk (1.5x dist),Walk-Jog Intervals,Steady Pace Run,Tempo / Hill Run
+planks,Plank / Hollow Hold,Anti-Extension,Core,1,Endurance,Strength,Vitality,20,sec,18,,Dead Bugs / Bird-Dogs,Incline Plank,Standard Floor Plank,Hollow Body Hold
+burpees,Burpees,Full Body Conditioning,Full Body,3,Endurance,Agility,Vitality,6,reps,25,,Step-Back Half Burpees,No-Pushup Burpees,Standard Burpees,Chest-to-Floor Tuck Burpees
+jack_pushups,Jack Push-Ups,Dynamic Push,Push,2,Endurance,Agility,Strength,8,reps,22,,Incline Plank Jacks,Floor Plank Jacks,Jack Push-Ups,Plyo Clap Jack Push-Ups
+shadow_boxing,Shadow Boxing,Combat Flow,Full Body,1,Agility,Perception,Endurance,1,min,18,,Slow Form & Footwork,1-2 Jab-Cross Rhythm,Freestyle Shadow Boxing,Weighted / High-Tempo Rounds
+jump_rope,Jump Rope,Footwork Cardio,Full Body,2,Agility,Endurance,Perception,1,min,20,jump_rope,Invisible Rope Toe Taps,Basic Bounce Singles,Alternating Boxer Step,Double-Unders
+skater_hops,Skater Hops,Lateral Plyo,Legs,2,Agility,Perception,Endurance,12,reps,20,,Lateral Step-Overs,Low Skater Hops,Full Lateral Skater Hops,Single-Leg Stick & Bound
+heisman,1-2-3 Heisman,Footwork Rhythm,Legs,1,Agility,Perception,Endurance,12,reps,18,,Marching 1-2-3 Hold,Light Bounce 1-2-3,Fast 1-2-3 Heisman,High-Knee Sprint Heisman
+stance_switches,Rapid Stance Switches,Reactive Footwork,CNS,1,Agility,Perception,Intelligence,15,reps,16,,Step Stance Switches,Half-Speed Switch Hops,Rapid Stance Switches,180° Rotational Switches
+touchdowns,Side-to-Side Touchdowns,Level Change,Legs,2,Agility,Endurance,Perception,12,reps,20,,Side Step-Squat Reach,Hop Touchdowns,Fast Side-to-Side Touchdowns,Explosive Jump Touchdowns
+jack_switches,Jack Jump Switches,Split Plyo,Legs,2,Agility,Endurance,Perception,14,reps,20,,Low-Impact Step Jacks,Standard Jumping Jacks,Jack Jump Switches,Split-Lunge Switch Jacks
+single_leg_balance,Eyes-Closed Single-Leg Balance,Proprioception,CNS,1,Perception,Agility,Intelligence,20,sec,12,,Eyes-Open Single Leg,Eyes-Open Head Turns,Eyes-Closed Single Leg,Eyes-Closed Cushion / Pad
+animal_flow,Animal Flow Transitions,Motor Control,CNS,1,Perception,Agility,Intelligence,1,min,16,,Static Beast Hold,Slow Beast Crawl,Crab-to-Beast Transitions,Continuous Flow Sequence
+turkish_getup,Turkish Get-Up,Spatial Integration,Full Body,2,Perception,Strength,Intelligence,3,reps,18,,Half Get-Up (No Weight),Shoe-Balanced Get-Up,Full Bodyweight Get-Up,Kettlebell Turkish Get-Up
