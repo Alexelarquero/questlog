@@ -1672,7 +1672,7 @@
     }
 
     /* ==========================================================================
-       MASTER EXERCISE & LIFESTYLE DATABASE (Synced with Skill Matrix V3)
+       MASTER EXERCISE & LIFESTYLE DATABASE (Offline Fallback)
        ========================================================================== */
     const EXERCISE_DB = [
       // STRENGTH PRIMARY
@@ -1850,11 +1850,15 @@
     ];
 
     /* ==========================================================================
-       APPLICATION STATE & DEFAULT CONFIG
+       APPLICATION STATE, LIVE CSV CACHE & DEFAULT CONFIG
        ========================================================================== */
     const STORAGE_KEY = "questlog_rpg_save_v1";
+    const CACHE_EXERCISES_KEY = "questlog_cached_exercises_v1";
+    const CACHE_SIDEQUESTS_KEY = "questlog_cached_sidequests_v1";
     let selectedInventorySlot = null;
     let pendingStaminaPotionIdx = null;
+    let liveExercisesCache = [];
+    let liveSideQuestsCache = [];
 
     let state = {
       theme: "shadow-system",
@@ -1984,7 +1988,7 @@
     }
 
     /* ==========================================================================
-       STORAGE & UTILITY HELPERS
+       STORAGE, LIVE CSV AUTO-LOADER & UTILITY HELPERS
        ========================================================================== */
     function saveState() {
       try {
@@ -2033,13 +2037,126 @@
     }
 
     function getAllExercises() {
+      const base = liveExercisesCache.length > 0 ? liveExercisesCache : EXERCISE_DB;
       const custom = Array.isArray(state.customExercises) ? state.customExercises : [];
       const customIds = new Set(custom.map(c => c.id));
-      return [...EXERCISE_DB.filter(e => !customIds.has(e.id)), ...custom];
+      return [...base.filter(e => !customIds.has(e.id)), ...custom];
+    }
+
+    function getAllSideQuests() {
+      return liveSideQuestsCache.length > 0 ? liveSideQuestsCache : SIDE_QUEST_DB;
     }
 
     function findExerciseById(id) {
       return getAllExercises().find(e => e.id === id);
+    }
+
+    function parseExerciseCsvText(text) {
+      const lines = (text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const out = [];
+      lines.slice(1).forEach(line => {
+        const cols = parseCsvLine(line);
+        if (cols.length < 10) return;
+        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3] = cols;
+        if (!id || !name || !pSkill) return;
+        out.push({
+          id: id.trim(),
+          name: name.trim(),
+          family: family || "Custom",
+          muscle: muscle || "Full Body",
+          fatigue: Math.max(1, Math.min(3, parseInt(fatigue, 10) || 2)),
+          skills: [pSkill || "Strength", sSkill || "Endurance", tSkill || "Vitality"],
+          baseUnit: Math.max(1, parseFloat(baseUnit) || 8),
+          unitLabel: unitLabel || "reps",
+          staminaCost: Math.max(5, parseInt(staminaCost, 10) || 20),
+          equipmentReq: eqReq ? eqReq.split(";").map(s => s.trim()).filter(Boolean) : [],
+          tiers: [t0 || name, t1 || name, t2 || name, t3 || name]
+        });
+      });
+      return out;
+    }
+
+    function parseSideQuestCsvText(text) {
+      const lines = (text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const out = [];
+      lines.slice(1).forEach(line => {
+        const cols = parseCsvLine(line);
+        if (cols.length < 8) return;
+        const [id, name, category, hobby, pSkill, sSkill, tSkill, target, vitalityCost, brewsHealth, unlockReqStr] = cols;
+        if (!id || !name || !pSkill) return;
+        const unlockReq = {};
+        if (unlockReqStr) {
+          unlockReqStr.split(";").forEach(pair => {
+            const [sk, lv] = pair.split(":").map(s => s.trim());
+            if (sk && lv) unlockReq[sk] = parseInt(lv, 10) || 1;
+          });
+        }
+        out.push({
+          id: id.trim(),
+          name: name.trim(),
+          category: category || "Lifestyle",
+          hobby: hobby || "",
+          skills: [pSkill || "Vitality", sSkill || "Intelligence", tSkill || "Perception"],
+          target: target || "15 mins",
+          vitalityCost: parseInt(vitalityCost, 10) || 0,
+          brewsHealth: String(brewsHealth).toLowerCase() === "true",
+          unlockReq: Object.keys(unlockReq).length > 0 ? unlockReq : undefined
+        });
+      });
+      return out;
+    }
+
+    function loadCachedDatabases() {
+      try {
+        const exRaw = localStorage.getItem(CACHE_EXERCISES_KEY);
+        if (exRaw) {
+          const parsed = JSON.parse(exRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) liveExercisesCache = parsed;
+        }
+      } catch (e) { console.warn("Exercise cache load skipped:", e); }
+
+      try {
+        const sqRaw = localStorage.getItem(CACHE_SIDEQUESTS_KEY);
+        if (sqRaw) {
+          const parsed = JSON.parse(sqRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) liveSideQuestsCache = parsed;
+        }
+      } catch (e) { console.warn("Side quest cache load skipped:", e); }
+    }
+
+    async function syncLiveCsvDatabases() {
+      if (typeof fetch !== "function" || location.protocol === "file:") return;
+      let updated = false;
+
+      try {
+        const res = await fetch("./questlog_exercises_master.csv", { cache: "no-cache" });
+        if (res.ok) {
+          const parsed = parseExerciseCsvText(await res.text());
+          if (parsed.length > 0) {
+            liveExercisesCache = parsed;
+            localStorage.setItem(CACHE_EXERCISES_KEY, JSON.stringify(parsed));
+            updated = true;
+          }
+        }
+      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+
+      try {
+        const res = await fetch("./questlog_side_quests_master.csv", { cache: "no-cache" });
+        if (res.ok) {
+          const parsed = parseSideQuestCsvText(await res.text());
+          if (parsed.length > 0) {
+            liveSideQuestsCache = parsed;
+            localStorage.setItem(CACHE_SIDEQUESTS_KEY, JSON.stringify(parsed));
+            updated = true;
+          }
+        }
+      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+
+      if (updated) {
+        renderAll();
+      }
     }
 
     const EQUIPMENT_LABELS = {
@@ -2208,6 +2325,7 @@
        INITIALIZATION & PERSISTENCE
        ========================================================================== */
     function init() {
+      loadCachedDatabases();
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
@@ -2233,6 +2351,7 @@
       setInterval(updateCountdownGauge, 15000);
 
       renderAll();
+      syncLiveCsvDatabases();
 
       if (!state.onboarded) {
         openProfileModal(true);
@@ -2916,7 +3035,7 @@
       const slotsNeeded = Math.max(0, 3 - completedExisting.length);
 
       const userHobbies = state.profile.hobbies || [];
-      const eligible = SIDE_QUEST_DB.filter(sq => {
+      const eligible = getAllSideQuests().filter(sq => {
         if (completedIds.has(sq.id)) return false;
         if (sq.unlockReq) {
           return Object.entries(sq.unlockReq).every(([skill, reqLv]) => state.player.skills[skill].level >= reqLv);
@@ -2929,7 +3048,7 @@
 
       const pool = eligible.length >= slotsNeeded
         ? eligible
-        : SIDE_QUEST_DB.filter(sq => !completedIds.has(sq.id) && !sq.unlockReq);
+        : getAllSideQuests().filter(sq => !completedIds.has(sq.id) && !sq.unlockReq);
 
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const newOnes = shuffled.slice(0, slotsNeeded).map(sq => ({
@@ -3163,7 +3282,7 @@
     function completeSideQuest(index) {
       const item = state.daily.sideQuests[index];
       if (!item || item.completed) return;
-      const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
+      const sq = getAllSideQuests().find(s => s.id === item.id);
       if (!sq) return;
 
       item.completed = true;
@@ -3658,7 +3777,7 @@
       sideWrap.style.display = state.features.sideQuests ? "block" : "none";
       if (state.features.sideQuests) {
         sideContainer.innerHTML = (state.daily.sideQuests || []).map((item, idx) => {
-          const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
+          const sq = getAllSideQuests().find(s => s.id === item.id);
           if (!sq) return "";
           const skillTags = (sq.skills || []).map(sk => {
             const cls = `tag-${sk.slice(0, 3).toLowerCase()}`;
