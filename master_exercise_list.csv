@@ -20,3 +20,6 @@ jack_switches,Jack Jump Switches,Split Plyo,Legs,2,Agility,Endurance,Perception,
 single_leg_balance,Eyes-Closed Single-Leg Balance,Proprioception,CNS,1,Perception,Agility,Intelligence,20,sec,12,,Eyes-Open Single Leg,Eyes-Open Head Turns,Eyes-Closed Single Leg,Eyes-Closed Cushion / Pad
 animal_flow,Animal Flow Transitions,Motor Control,CNS,1,Perception,Agility,Intelligence,1,min,16,,Static Beast Hold,Slow Beast Crawl,Crab-to-Beast Transitions,Continuous Flow Sequence
 turkish_getup,Turkish Get-Up,Spatial Integration,Full Body,2,Perception,Strength,Intelligence,3,reps,18,,Half Get-Up (No Weight),Shoe-Balanced Get-Up,Full Bodyweight Get-Up,Kettlebell Turkish Get-Up
+dead_hang,Dead-Hang Mastery,Grip & Decompression,Pull,1,Strength,Endurance,Vitality,30,sec,10,pullup_bar,Assisted Foot-Supported Hang,Two-Arm Passive Dead-Hang,Active Scapular Hang,Single-Arm Dead-Hang
+crow_lsit,Crow Pose / L-Sit,Isometric Balance,Core,2,Perception,Strength,Endurance,20,sec,12,parallettes,Wrist Prep & Tuck Support,Crow Pose (Frog Stand),Tuck L-Sit Hold,Full Straight-Leg L-Sit
+handstand_hold,Handstand Wall Hold,Overhead Inversion,Push,2,Perception,Strength,Agility,30,sec,14,,Pike Hold (Feet on Floor),Elevated Pike Hold,Chest-to-Wall Handstand,Free-Standing Handstand Practice
