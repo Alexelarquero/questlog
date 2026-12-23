@@ -1596,13 +1596,13 @@
       <span class="nav-icon">⚔️</span>
       <span>Quests</span>
     </button>
-    <button class="nav-item" onclick="switchView('stats', this)">
-      <span class="nav-icon">📊</span>
-      <span>Stats</span>
-    </button>
     <button class="nav-item" onclick="switchView('inventory', this)">
       <span class="nav-icon">🎒</span>
       <span>Inventory</span>
+    </button>
+    <button class="nav-item" onclick="switchView('stats', this)">
+      <span class="nav-icon">📊</span>
+      <span>Stats</span>
     </button>
     <button class="nav-item" onclick="switchView('settings', this)">
       <span class="nav-icon">⚙️</span>
@@ -3598,7 +3598,7 @@
           <div class="btn-group">
             <button class="btn btn-sm" onclick="quickRefillVitality('Long hot shower', 20)">🚿 Shower (+20)</button>
             <button class="btn btn-sm" onclick="quickRefillVitality('Warm coffee / tea break', 15)">☕ Brew (+15)</button>
-            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[2])">🎒 Pouch</button>
+            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[1])">🎒 Pouch</button>
           </div>
         `;
       } else {
@@ -3638,7 +3638,10 @@
             </div>
             <div class="quest-controls" style="margin-top:8px;">
               <span style="font-size:0.75rem; color:var(--text-muted);">Completing grants +${ev.vitBoost || 30} HP</span>
-              <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">✅ Complete Event</button>
+              <div class="btn-group">
+                <button class="btn btn-sm" onclick="unequipActiveEvent()" title="Return to inventory">↩ Unequip</button>
+                <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">✅ Complete Event</button>
+              </div>
             </div>
           </div>
         `;
@@ -3779,6 +3782,10 @@
         sideContainer.innerHTML = (state.daily.sideQuests || []).map((item, idx) => {
           const sq = getAllSideQuests().find(s => s.id === item.id);
           if (!sq) return "";
+          const targetSec = parseTargetSeconds(sq.target);
+          const isTimed = targetSec > 0;
+          const elapsedSec = Math.min(targetSec, item.elapsedSec || 0);
+          const pct = isTimed ? Math.min(100, Math.round((elapsedSec / targetSec) * 100)) : 0;
           const skillTags = (sq.skills || []).map(sk => {
             const cls = `tag-${sk.slice(0, 3).toLowerCase()}`;
             return `<span class="tag ${cls}">${sk}</span>`;
@@ -3796,8 +3803,19 @@
                 </div>
                 ${item.completed
                   ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
-                  : `<button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})">Done</button>`}
+                  : `<div style="display:flex; gap:6px; flex-shrink:0;">
+                      ${isTimed ? `<button class="btn btn-sm" onclick="openSideQuestTimer(${idx})" title="Open timer">⏱ Timer</button>` : ""}
+                      <button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})">Done</button>
+                    </div>`}
               </div>
+              ${!item.completed && isTimed && elapsedSec > 0 ? `
+                <div class="quest-progress-row" style="margin-top:8px; margin-bottom:0;">
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width:${pct}%; background:var(--accent-primary);"></div>
+                  </div>
+                  <span class="bar-val" style="width:auto;">${formatTimerSec(elapsedSec)} / ${formatTimerSec(targetSec)}</span>
+                </div>
+              ` : ""}
             </div>
           `;
         }).join("");
@@ -3955,7 +3973,7 @@
       if (!card) return;
       const logs = state.player.rewardLog || [];
       if (logs.length === 0) {
-        card.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--text-muted); padding:8px;">No Gold spends or coupon redemptions logged yet.</div>`;
+        card.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--text-muted); padding:8px;">No Gold spends or completed events logged yet.</div>`;
         return;
       }
       card.innerHTML = logs.map(entry => `
@@ -4155,21 +4173,36 @@
       const c = state.player.activeCoupons.splice(idx, 1)[0];
       selectedInventorySlot = null;
       if (c.type === "outing") {
+        let swappedName = null;
+        if (state.player.activeEvent) {
+          swappedName = state.player.activeEvent.name;
+          state.player.activeCoupons.push({ ...state.player.activeEvent });
+        }
         state.player.activeEvent = c;
-        addRewardLog(c.icon || "🎉", `Equipped Outing: ${c.name}`, `${c.rarity} coupon`);
         saveState();
         renderAll();
         switchView("quests", document.querySelectorAll(".nav-item")[0]);
-        showToast(`🎉 Equipped "${c.name}" to your Quests tab!`);
+        showToast(swappedName
+          ? `🔄 Swapped "${swappedName}" back to pouch & equipped "${c.name}"!`
+          : `🎉 Equipped "${c.name}" to your Quests tab!`);
       } else {
         const boost = c.vitBoost || 15;
         state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
         state.player.vitality = computeCurrentVitality();
-        addRewardLog(c.icon || "✨", `Redeemed: ${c.name}`, `+${boost} HP`);
         saveState();
         renderAll();
         showToast(`${c.icon || "✨"} Redeemed "${c.name}"! +${boost} HP`);
       }
+    }
+
+    function unequipActiveEvent() {
+      const ev = state.player.activeEvent;
+      if (!ev) return;
+      state.player.activeCoupons.push({ ...ev });
+      state.player.activeEvent = null;
+      saveState();
+      renderAll();
+      showToast(`↩ Returned "${ev.name}" to your Inventory Pouch.`);
     }
 
     function completeActiveEvent() {
@@ -4209,7 +4242,6 @@
       }
       if (soldCount > 0) {
         state.player.goldBalance = (state.player.goldBalance || 0) + goldGained;
-        addRewardLog("🪙", `Sold ${soldCount}× ${name}`, `+${goldGained} Gold`);
         selectedInventorySlot = null;
         saveState();
         renderAll();
@@ -4586,6 +4618,7 @@
 
     let timerState = {
       questIdx: null,
+      sideQuestIdx: null,
       isOvertime: false,
       intervalId: null,
       mode: "idle", // "idle" | "prep" | "running" | "paused"
@@ -4597,6 +4630,18 @@
       soundEnabled: true,
       intervalMin: 0
     };
+
+    function parseTargetSeconds(targetStr) {
+      if (!targetStr || typeof targetStr !== "string") return 0;
+      const m = targetStr.match(/(\d+(?:\.\d+)?)\s*(sec|secs|second|seconds|min|mins|minute|minutes|hr|hrs|hour|hours)\b/i);
+      if (!m) return 0;
+      const val = parseFloat(m[1]);
+      const unit = m[2].toLowerCase();
+      if (unit.startsWith("sec")) return Math.round(val);
+      if (unit.startsWith("min")) return Math.round(val * 60);
+      if (unit.startsWith("h")) return Math.round(val * 3600);
+      return 0;
+    }
 
     function formatTimerSec(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -4619,6 +4664,7 @@
 
       timerState = {
         questIdx: index,
+        sideQuestIdx: null,
         isOvertime: false,
         intervalId: null,
         mode: "idle",
@@ -4657,6 +4703,7 @@
 
       timerState = {
         questIdx: null,
+        sideQuestIdx: null,
         isOvertime: true,
         intervalId: null,
         mode: "idle",
@@ -4680,6 +4727,47 @@
       }
 
       document.getElementById("timerModalTitle").textContent = `🔥 ${ot.name}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function openSideQuestTimer(index) {
+      const item = state.daily.sideQuests[index];
+      const sq = item && getAllSideQuests().find(s => s.id === item.id);
+      if (!item || !sq || item.completed) return;
+
+      const targetSec = parseTargetSeconds(sq.target);
+      if (targetSec <= 0) return;
+
+      clearInterval(timerState.intervalId);
+      const elapsedSec = Math.min(targetSec, item.elapsedSec || 0);
+
+      timerState = {
+        questIdx: null,
+        sideQuestIdx: index,
+        isOvertime: false,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec,
+        targetSec,
+        perSide: false,
+        currentSide: 1,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
+      };
+
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
+      document.getElementById("timerModalTitle").textContent = `🌿 ${sq.name}`;
       updateTimerUi();
       document.getElementById("exerciseTimerModal").classList.add("active");
     }
@@ -4729,6 +4817,14 @@
         const ot = state.daily.overtimeQuest;
         if (!ot) return;
         ot.progressMins = Math.min(ot.targetMins || 15, Number((timerState.elapsedSec / 60).toFixed(2)));
+        saveState();
+        renderAll();
+        return;
+      }
+      if (timerState.sideQuestIdx !== null) {
+        const item = state.daily.sideQuests[timerState.sideQuestIdx];
+        if (!item) return;
+        item.elapsedSec = Math.min(timerState.targetSec, timerState.elapsedSec);
         saveState();
         renderAll();
         return;
@@ -4793,6 +4889,10 @@
             if (timerState.isOvertime) {
               closeExerciseTimer(false);
               completeOvertimeQuest();
+            } else if (timerState.sideQuestIdx !== null) {
+              const sIdx = timerState.sideQuestIdx;
+              closeExerciseTimer(false);
+              completeSideQuest(sIdx);
             } else if (timerState.perSide && timerState.currentSide === 1) {
               timerState.currentSide = 2;
               timerState.elapsedSec = 0;
@@ -4823,7 +4923,7 @@
     function closeExerciseTimer(saveProgress = true) {
       clearInterval(timerState.intervalId);
       timerState.intervalId = null;
-      if (saveProgress && (timerState.isOvertime || timerState.questIdx !== null)) {
+      if (saveProgress && (timerState.isOvertime || timerState.sideQuestIdx !== null || timerState.questIdx !== null)) {
         persistTimerProgress();
       }
       document.getElementById("exerciseTimerModal").classList.remove("active");
