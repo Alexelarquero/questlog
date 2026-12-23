@@ -3,32 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#090c12" id="metaThemeColor" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="QuestLog RPG" />
-  <!-- Dynamic Theme-Linked SVG App Icons -->
-  <link rel="icon" type="image/svg+xml" id="appFavicon" href="" />
-  <link rel="apple-touch-icon" id="appTouchIcon" href="" />
-  <link rel="manifest" id="appManifest" href="" />
-  <title>QuestLog RPG — Gamified Fitness & Habit Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" id="metaThemeColor" content="#090c12" />
+  <title>QuestLog RPG</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="appTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appManifest" rel="manifest" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Lora:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       THEME & MODE VARIABLES
-       1. Shadow System (Solo Leveling inspired)
-       2. Cozy Valley (8-Bit Stardew Valley inspired)
-       3. Woodland Flora (Pastel Nature: Greens, Browns, Dark Reds, Blues)
-       ========================================================================== */
     :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --radius-card: 12px;
       --radius-btn: 8px;
-      --font-display: 'Rajdhani', sans-serif;
-      --font-body: 'Inter', sans-serif;
       --border-width: 1px;
-      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
 
     /* 1. SHADOW SYSTEM - DARK (Default) */
@@ -875,6 +864,15 @@
       </div>
 
       <div style="font-size: 0.78rem; font-weight: 700; margin-top: 8px; color: var(--accent-primary);">
+        Training Focus (Select one or any combination)
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; font-size: 0.76rem;">
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="mobility" checked> Mobility &amp; Longevity</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="calisthenics" checked> Calisthenics / Home Gym</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="strength" checked> Strength &amp; Hypertrophy (Gym)</label>
+      </div>
+
+      <div style="font-size: 0.78rem; font-weight: 700; margin-top: 8px; color: var(--accent-primary);">
         Home Equipment Available
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; font-size: 0.76rem;">
@@ -970,6 +968,27 @@
             <option value="4">Explosive (High-intensity plyo)</option>
           </select>
         </div>
+
+        <div class="calib-field">
+          <label>Intelligence Focus Area</label>
+          <select id="obIntFocus" onchange="updateCalibrationPreview()">
+            <option value="reading" selected>Reading &amp; Study</option>
+            <option value="writing">Creative Writing</option>
+            <option value="coding">Coding &amp; Tech</option>
+            <option value="research">Academic Research</option>
+            <option value="craft">Craft / Strategy / Music</option>
+          </select>
+        </div>
+
+        <div class="calib-field">
+          <label>Intelligence Weekly Rhythm</label>
+          <select id="obIntFreq" onchange="updateCalibrationPreview()">
+            <option value="0">Just starting out</option>
+            <option value="1" selected>1–2× per week</option>
+            <option value="2">3–4× per week</option>
+            <option value="3">Daily / Deep Mastery</option>
+          </select>
+        </div>
       </div>
 
       <div class="calib-preview" id="calibPreviewBox"></div>
@@ -1058,6 +1077,40 @@
     </div>
   </div>
 
+  <!-- CUSTOM 4-PHASE GOAL MODAL -->
+  <div id="customGoalModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 400px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;" id="customGoalModalTitle">🎯 Custom 4-Phase Goal</h2>
+        <button class="btn btn-sm" onclick="closeCustomGoalModal()">✕</button>
+      </div>
+      <div class="calib-field" style="margin-bottom:8px;">
+        <label for="cgTitle">Goal Name</label>
+        <input type="text" id="cgTitle" placeholder="e.g. First Bar Muscle-Up" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP1">Phase 1 (Foundation)</label>
+        <input type="text" id="cgP1" placeholder="e.g. High Pull-Ups &amp; Straight-Bar Dips" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP2">Phase 2 (Strength / Volume)</label>
+        <input type="text" id="cgP2" placeholder="e.g. Explosive Chest-to-Bar" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP3">Phase 3 (Integration)</label>
+        <input type="text" id="cgP3" placeholder="e.g. Banded Muscle-Up Transitions" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:12px;">
+        <label for="cgP4">Phase 4 (Mastery)</label>
+        <input type="text" id="cgP4" placeholder="e.g. Strict Bar Muscle-Up" style="width:100%; text-align:left;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeCustomGoalModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCustomGoal()">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- EXERCISE / HOLD TIMER MODAL -->
   <div id="exerciseTimerModal" class="modal-overlay">
     <div class="modal-box" style="max-width: 380px; text-align: center;">
@@ -1069,8 +1122,22 @@
       <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;" id="timerStatusText">Ready — 5s prep countdown on Start/Resume</div>
       <div class="display-font" style="font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-primary); margin: 6px 0;" id="timerClockDisplay">00:00</div>
       <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;" id="timerTargetLabel">Target: 00:00</div>
-      <div class="bar-track" style="height: 10px; margin-bottom: 14px;">
+      <div class="bar-track" style="height: 10px; margin-bottom: 12px;">
         <div class="bar-fill" id="timerProgressBar" style="width: 0%; background: var(--accent-primary);"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px; font-size:0.74rem;">
+        <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="timerSoundToggle" checked onchange="timerState.soundEnabled = this.checked">
+          <span>🔊 Sound Chime</span>
+        </label>
+        <div id="timerIntervalWrap" style="display:none; align-items:center; gap:5px;">
+          <span style="color:var(--text-muted);">Interval:</span>
+          <select id="timerIntervalSelect" onchange="timerState.intervalMin = Number(this.value)" style="padding:3px 6px; font-size:0.74rem;">
+            <option value="0">Off</option>
+            <option value="1">Every 1m</option>
+            <option value="2">Every 2m</option>
+          </select>
+        </div>
       </div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-primary" id="timerStartPauseBtn" onclick="toggleExerciseTimer()">▶ Start</button>
@@ -1217,6 +1284,15 @@
       <div class="stat-grid" id="statsGridContainer"></div>
 
       <div class="section-header">
+        <h2 class="section-title">🎯 Personal Goals &amp; Phases</h2>
+        <label class="switch" title="Show or deactivate phased goals for Hidden Quests">
+          <input type="checkbox" id="togglePersonalGoals" onchange="toggleFeature('personalGoals', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="card" id="personalGoalsContainer"></div>
+
+      <div class="section-header">
         <h2 class="section-title">📅 7-Day Activity Heatmap</h2>
         <span class="section-sub" id="heatmapStreakSummary">Last 7 Days</span>
       </div>
@@ -1323,29 +1399,16 @@
           </div>
           <input type="number" id="cfgDistanceCap" min="1" max="42" step="0.5" value="5" onchange="updateDistanceCapSetting(this.value)" />
         </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-str);">Strength</span>
-          <input type="text" id="goalStrength" placeholder="e.g. Muscle-Up" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-end);">Endurance</span>
-          <input type="text" id="goalEndurance" placeholder="e.g. 5km Non-Stop Run" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-agi);">Agility</span>
-          <input type="text" id="goalAgility" placeholder="e.g. Double-Unders" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-per);">Perception</span>
-          <input type="text" id="goalPerception" placeholder="e.g. Free Handstand" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-vit);">Vitality</span>
-          <input type="text" id="goalVitality" placeholder="e.g. Call 1 friend/week" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-int);">Intelligence</span>
-          <input type="text" id="goalIntelligence" placeholder="e.g. Read 1 book/month" style="width:170px;" onchange="updateGoalSettings()" />
+        <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+          <div>
+            <div class="form-label">Training Focus</div>
+            <div class="form-desc">Select any combination (e.g. Calisthenics + Strength for weighted calisthenics)</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem;">
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="mobility" onchange="updateTrainingFocusSettings()"> Mobility &amp; Longevity</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="calisthenics" onchange="updateTrainingFocusSettings()"> Calisthenics</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="strength" onchange="updateTrainingFocusSettings()"> Strength &amp; Hypertrophy</label>
+          </div>
         </div>
       </div>
 
@@ -1616,43 +1679,43 @@
       {
         id: "pushups", name: "Push-Ups", family: "Horizontal Push", muscle: "Push", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics", "strength"],
         tiers: ["Wall Push-Ups", "Incline / Knee Push-Ups", "Standard Push-Ups", "Diamond / Archer Push-Ups"]
       },
       {
         id: "pullups", name: "Pull-Ups", family: "Vertical Pull", muscle: "Pull", fatigue: 3,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 5, unitLabel: "reps", staminaCost: 25,
-        equipmentReq: ["pullup_bar"],
+        equipmentReq: ["pullup_bar"], focus: ["calisthenics", "strength"],
         tiers: ["Scapular Pulls", "Band-Assisted / Negative Pull-Ups", "Standard Pull-Ups", "L-Sit / Archer Pull-Ups"]
       },
       {
         id: "squats", name: "Squats", family: "Squat Pattern", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Chair-Assisted Squats", "Bodyweight Squats", "Goblet / Split Squats", "Cossack / Pistol Squats"]
       },
       {
         id: "rows", name: "Inverted Rows", family: "Horizontal Pull", muscle: "Pull", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 8, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Doorframe / Towel Rows", "High-Incline Table Rows", "Flat Inverted Rows", "Single-Arm Rows"]
       },
       {
         id: "dips", name: "Dips", family: "Vertical Push", muscle: "Push", fatigue: 3,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 6, unitLabel: "reps", staminaCost: 24,
-        equipmentReq: ["rings", "parallettes"],
+        equipmentReq: ["rings", "parallettes"], focus: ["calisthenics", "strength"],
         tiers: ["Bench Dips (Knees Bent)", "Bench Dips (Legs Straight)", "Parallel Bar / Chair Dips", "Ring / Korean Dips"]
       },
       {
         id: "hinges", name: "Hinges / RDLs", family: "Hinge Pattern", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Perception", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Glute Bridges", "Bodyweight Good Mornings", "Single-Leg RDLs", "Nordic Hamstring Curls"]
       },
       {
         id: "kettlebell_swings", name: "Kettlebell / DB Swings", family: "Hinge Power", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Endurance", "Agility"], baseUnit: 12, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: ["kettlebell"],
+        equipmentReq: ["kettlebell"], focus: ["strength"],
         tiers: ["Bodyweight Hinge Drill", "Light Two-Hand Swing", "Standard Two-Hand Swing", "Single-Arm Swing"]
       },
 
@@ -1660,25 +1723,25 @@
       {
         id: "running", name: "Running", family: "Locomotion", muscle: "Full Body", fatigue: 2,
         skills: ["Endurance", "Agility", "Vitality"], baseUnit: 1, unitLabel: "km", staminaCost: 25,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Brisk Walk (1.5x dist)", "Walk-Jog Intervals", "Steady Pace Run", "Tempo / Hill Run"]
       },
       {
         id: "planks", name: "Plank / Hollow Hold", family: "Anti-Extension", muscle: "Core", fatigue: 1,
         skills: ["Endurance", "Strength", "Vitality"], baseUnit: 20, unitLabel: "sec", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Dead Bugs / Bird-Dogs", "Incline Plank", "Standard Floor Plank", "Hollow Body Hold"]
       },
       {
         id: "burpees", name: "Burpees", family: "Full Body Conditioning", muscle: "Full Body", fatigue: 3,
         skills: ["Endurance", "Agility", "Vitality"], baseUnit: 6, unitLabel: "reps", staminaCost: 25,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Step-Back Half Burpees", "No-Pushup Burpees", "Standard Burpees", "Chest-to-Floor Tuck Burpees"]
       },
       {
         id: "jack_pushups", name: "Jack Push-Ups", family: "Dynamic Push", muscle: "Push", fatigue: 2,
         skills: ["Endurance", "Agility", "Strength"], baseUnit: 8, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Incline Plank Jacks", "Floor Plank Jacks", "Jack Push-Ups", "Plyo Clap Jack Push-Ups"]
       },
 
@@ -1686,43 +1749,43 @@
       {
         id: "shadow_boxing", name: "Shadow Boxing", family: "Combat Flow", muscle: "Full Body", fatigue: 1,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 1, unitLabel: "min", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Slow Form & Footwork", "1-2 Jab-Cross Rhythm", "Freestyle Shadow Boxing", "Weighted / High-Tempo Rounds"]
       },
       {
         id: "jump_rope", name: "Jump Rope", family: "Footwork Cardio", muscle: "Full Body", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 1, unitLabel: "min", staminaCost: 20,
-        equipmentReq: ["jump_rope"],
+        equipmentReq: ["jump_rope"], focus: ["calisthenics", "strength"],
         tiers: ["Invisible Rope Toe Taps", "Basic Bounce Singles", "Alternating Boxer Step", "Double-Unders"]
       },
       {
         id: "skater_hops", name: "Skater Hops", family: "Lateral Plyo", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 12, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Lateral Step-Overs", "Low Skater Hops", "Full Lateral Skater Hops", "Single-Leg Stick & Bound"]
       },
       {
         id: "heisman", name: "1-2-3 Heisman", family: "Footwork Rhythm", muscle: "Legs", fatigue: 1,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 12, unitLabel: "reps", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Marching 1-2-3 Hold", "Light Bounce 1-2-3", "Fast 1-2-3 Heisman", "High-Knee Sprint Heisman"]
       },
       {
         id: "stance_switches", name: "Rapid Stance Switches", family: "Reactive Footwork", muscle: "CNS", fatigue: 1,
         skills: ["Agility", "Perception", "Intelligence"], baseUnit: 15, unitLabel: "reps", staminaCost: 16,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics", "mobility"],
         tiers: ["Step Stance Switches", "Half-Speed Switch Hops", "Rapid Stance Switches", "180° Rotational Switches"]
       },
       {
         id: "touchdowns", name: "Side-to-Side Touchdowns", family: "Level Change", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 12, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Side Step-Squat Reach", "Hop Touchdowns", "Fast Side-to-Side Touchdowns", "Explosive Jump Touchdowns"]
       },
       {
         id: "jack_switches", name: "Jack Jump Switches", family: "Split Plyo", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 14, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Low-Impact Step Jacks", "Standard Jumping Jacks", "Jack Jump Switches", "Split-Lunge Switch Jacks"]
       },
 
@@ -1730,19 +1793,19 @@
       {
         id: "single_leg_balance", name: "Eyes-Closed Single-Leg Balance", family: "Proprioception", muscle: "CNS", fatigue: 1,
         skills: ["Perception", "Agility", "Intelligence"], baseUnit: 20, unitLabel: "sec", staminaCost: 12, perSide: true,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Eyes-Open Single Leg", "Eyes-Open Head Turns", "Eyes-Closed Single Leg", "Eyes-Closed Cushion / Pad"]
       },
       {
         id: "animal_flow", name: "Animal Flow Transitions", family: "Motor Control", muscle: "CNS", fatigue: 1,
         skills: ["Perception", "Agility", "Intelligence"], baseUnit: 1, unitLabel: "min", staminaCost: 16,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Static Beast Hold", "Slow Beast Crawl", "Crab-to-Beast Transitions", "Continuous Flow Sequence"]
       },
       {
         id: "turkish_getup", name: "Turkish Get-Up", family: "Spatial Integration", muscle: "Full Body", fatigue: 2,
         skills: ["Perception", "Strength", "Intelligence"], baseUnit: 3, unitLabel: "reps", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "strength"],
         tiers: ["Half Get-Up (No Weight)", "Shoe-Balanced Get-Up", "Full Bodyweight Get-Up", "Kettlebell Turkish Get-Up"]
       }
     ];
@@ -1807,6 +1870,7 @@
         gender: "other",
         age: 28,
         equipment: ["pullup_bar"],
+        trainingFocus: ["mobility", "calisthenics", "strength"],
         gymMember: false,
         gymDays: [1, 3, 5],
         hobbies: ["reading", "cooking", "fermentation", "crafts", "strategy", "outdoors", "recovery", "workday"],
@@ -1817,14 +1881,24 @@
           Perception: "",
           Vitality: "",
           Intelligence: ""
-        }
+        },
+        goalPhases: {
+          Strength: 1,
+          Endurance: 1,
+          Agility: 1,
+          Perception: 1,
+          Vitality: 1,
+          Intelligence: 1
+        },
+        customGoals: {}
       },
       features: {
         survivalBars: true,
         sideQuests: true,
         potions: true,
         gold: true,
-        lootbox: true
+        lootbox: true,
+        personalGoals: true
       },
       rewardConfig: {
         staminaName: "Cup of Coffee",
@@ -1966,6 +2040,19 @@
 
     function findExerciseById(id) {
       return getAllExercises().find(e => e.id === id);
+    }
+
+    const EQUIPMENT_LABELS = {
+      pullup_bar: "Pull-Up Bar",
+      rings: "Rings",
+      parallettes: "Parallettes",
+      jump_rope: "Jump Rope",
+      kettlebell: "Kettlebell / DB"
+    };
+
+    function formatEquipmentLabel(reqArr) {
+      if (!Array.isArray(reqArr) || reqArr.length === 0) return "";
+      return reqArr.map(k => EQUIPMENT_LABELS[k] || k).join(" / ");
     }
 
     /* ==========================================================================
@@ -2284,6 +2371,13 @@
       document.getElementById("obEqJumpRope").checked = eq.includes("jump_rope");
       document.getElementById("obEqKettlebell").checked = eq.includes("kettlebell");
 
+      const focus = Array.isArray(state.profile.trainingFocus) && state.profile.trainingFocus.length > 0
+        ? state.profile.trainingFocus
+        : ["mobility", "calisthenics", "strength"];
+      document.querySelectorAll(".ob-focus").forEach(cb => {
+        cb.checked = focus.includes(cb.value);
+      });
+
       document.getElementById("obGymMember").checked = !!state.profile.gymMember;
       document.getElementById("obGymDaysWrap").style.display = state.profile.gymMember ? "flex" : "none";
       const gDays = state.profile.gymDays || [];
@@ -2313,6 +2407,8 @@
       const plankSec = Math.max(5, parseInt(document.getElementById("obPlankSec").value, 10) || 15);
       const balanceSec = Math.max(1, parseInt(document.getElementById("obBalanceSec").value, 10) || 5);
       const agilityChoice = parseInt(document.getElementById("obAgilityLevel").value, 10) || 1;
+      const intFocus = (document.getElementById("obIntFocus") && document.getElementById("obIntFocus").value) || "reading";
+      const intFreq = parseInt((document.getElementById("obIntFreq") && document.getElementById("obIntFreq").value) || "1", 10) || 0;
 
       let pushTier = 2;
       if (pushType === "wall") pushTier = 0;
@@ -2330,12 +2426,22 @@
       const estAgility = [5, 18, 38, 60][agilityChoice - 1] || 10;
       const estPerception = Math.max(1, Math.min(100, Math.round(balanceSec / 2.5)));
       const estVitality = Math.max(1, Math.min(100, Math.round((estEndurance + estStrength) / 2)));
-      const estIntelligence = 1;
+      const estIntelligence = [3, 12, 28, 48][intFreq] || 3;
 
       const charLevel = Math.max(1, Math.min(100, Math.round((estStrength + estEndurance + estAgility + estPerception) / 4)));
 
+      const suggestedGoals = {
+        Strength: pullLevel === 0 ? "First Strict Pull-Up" : pullLevel === 1 ? "First Strict Pull-Up" : pullLevel === 2 ? "8–10 Strict Pull-Ups" : "Bar Muscle-Up",
+        Endurance: plankSec < 30 ? "60s Solid Floor Plank" : plankSec < 60 ? "2-Minute Floor Plank" : plankSec < 120 ? "5km Non-Stop Run" : "10km Trail / Road Run",
+        Agility: agilityChoice <= 1 ? "Deep Squat & Mobility Flow" : agilityChoice === 2 ? "Crisp Shadow Boxing Flow" : "20 Consecutive Double-Unders",
+        Perception: balanceSec < 15 ? "30s Eyes-Open 1-Leg Balance" : balanceSec < 35 ? "60s Eyes-Closed Balance" : "Free-Standing Handstand",
+        Vitality: "Consistent Sleep Schedule",
+        Intelligence: intFocus === "writing" ? "Creative Writing Habit" : intFocus === "coding" ? "Ship a Small Coding Project" : intFocus === "research" ? "Deep Research Synthesis" : "Read 1 Book / Month"
+      };
+
       return {
         charLevel,
+        suggestedGoals,
         skills: {
           Strength: estStrength,
           Endurance: estEndurance,
@@ -2370,13 +2476,16 @@
         <div style="font-weight: 700; color: var(--accent-primary); margin-bottom: 4px;">
           Estimated Starting Rank: LV. ${res.charLevel} (${getRankTitle(res.charLevel)})
         </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; color: var(--text-secondary);">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; color: var(--text-secondary); margin-bottom: 6px;">
           <span>STR: <strong>Lv.${res.skills.Strength}</strong></span>
           <span>END: <strong>Lv.${res.skills.Endurance}</strong></span>
           <span>AGI: <strong>Lv.${res.skills.Agility}</strong></span>
           <span>PER: <strong>Lv.${res.skills.Perception}</strong></span>
           <span>VIT: <strong>Lv.${res.skills.Vitality}</strong></span>
           <span>INT: <strong>Lv.${res.skills.Intelligence}</strong></span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 5px;">
+          Suggested goals: <strong>${res.suggestedGoals.Strength}</strong> • <strong>${res.suggestedGoals.Endurance}</strong> • <strong>${res.suggestedGoals.Intelligence}</strong>
         </div>
       `;
     }
@@ -2400,6 +2509,7 @@
       const gymMember = document.getElementById("obGymMember").checked;
       const gymDays = Array.from(document.querySelectorAll(".ob-gym-day:checked")).map(cb => parseInt(cb.value, 10));
       const hobbies = Array.from(document.querySelectorAll(".ob-hobby:checked")).map(cb => cb.value);
+      const trainingFocus = Array.from(document.querySelectorAll(".ob-focus:checked")).map(cb => cb.value);
 
       state.profile.name = nameVal;
       state.profile.wakeUpTime = wakeVal;
@@ -2408,10 +2518,18 @@
       state.profile.gender = genderVal;
       state.profile.age = ageVal;
       state.profile.equipment = equipment;
+      state.profile.trainingFocus = trainingFocus.length > 0 ? trainingFocus : ["mobility", "calisthenics", "strength"];
       state.profile.gymMember = gymMember;
       state.profile.gymDays = gymDays;
       state.profile.hobbies = hobbies.length > 0 ? hobbies : ["reading", "cooking", "recovery"];
       state.onboarded = true;
+
+      if (!state.profile.goals) state.profile.goals = {};
+      Object.entries(res.suggestedGoals).forEach(([skill, suggested]) => {
+        if (!state.profile.goals[skill]) {
+          state.profile.goals[skill] = suggested;
+        }
+      });
 
       state.player.level = res.charLevel;
       state.player.stamina = getMaxStamina();
@@ -2440,6 +2558,20 @@
       if (!ex.equipmentReq || ex.equipmentReq.length === 0) return true;
       const owned = state.profile.equipment || [];
       return ex.equipmentReq.some(req => owned.includes(req));
+    }
+
+    function exerciseMatchesFocus(ex) {
+      const selected = state.profile.trainingFocus;
+      if (!Array.isArray(selected) || selected.length === 0) return true;
+      if (!Array.isArray(ex.focus) || ex.focus.length === 0) return true;
+      return ex.focus.some(f => selected.includes(f));
+    }
+
+    function updateTrainingFocusSettings() {
+      const selected = Array.from(document.querySelectorAll(".cfg-focus:checked")).map(cb => cb.value);
+      state.profile.trainingFocus = selected.length > 0 ? selected : ["mobility", "calisthenics", "strength"];
+      saveState();
+      showToast("🎯 Training focus updated! Reroll or generate next day to apply.");
     }
 
     function applyDebuff(type, days) {
@@ -2489,16 +2621,179 @@
     }
 
     function updateGoalSettings() {
-      state.profile.goals = {
-        Strength: document.getElementById("goalStrength").value.trim(),
-        Endurance: document.getElementById("goalEndurance").value.trim(),
-        Agility: document.getElementById("goalAgility").value.trim(),
-        Perception: document.getElementById("goalPerception").value.trim(),
-        Vitality: document.getElementById("goalVitality").value.trim(),
-        Intelligence: document.getElementById("goalIntelligence").value.trim()
-      };
+      // Handled dynamically by phased goal dropdowns and custom goal modal
       saveState();
-      showToast("🌟 Personal goals saved for Hidden Quests!");
+      renderSettings();
+    }
+
+    const GOAL_TEMPLATES = {
+      Strength: [
+        { name: "First Strict Pull-Up", phases: ["Dead-Hang & Scapular Pulls", "Negative / Banded Pull-Ups", "Partial ROM Pull-Ups", "First Strict Pull-Up"] },
+        { name: "8–10 Strict Pull-Ups", phases: ["3–4 Clean Pull-Ups", "5–6 Controlled Pull-Ups", "7–8 Volume Sets", "10 Strict Pull-Ups"] },
+        { name: "Bar Muscle-Up", phases: ["High Pull-Ups & Straight-Bar Dips", "Explosive Chest-to-Bar", "Transition Drills / Banded", "Strict Bar Muscle-Up"] },
+        { name: "Pistol Squat", phases: ["Deep Assisted Squat & Ankle Mobility", "Box / Chair Pistol Squats", "Eccentric (Negative) Pistols", "Unassisted Pistol Squat"] }
+      ],
+      Endurance: [
+        { name: "2-Minute Floor Plank", phases: ["30s Hollow / Incline Plank", "60s Clean Floor Plank", "90s Solid Plank", "2-Minute Floor Plank"] },
+        { name: "5km Non-Stop Run", phases: ["20-Min Walk / Jog Intervals", "2km Continuous Jog", "3.5km Steady Run", "5km Non-Stop Run"] },
+        { name: "10km Trail / Road Run", phases: ["Consistent 3–4km Runs", "6km Easy Pace", "8km Long Run", "10km Complete"] },
+        { name: "100 Burpees Conditioning", phases: ["20 Half-Burpees", "40 Standard Burpees", "70 Paced Burpees", "100 Burpees Under 15 Min"] }
+      ],
+      Agility: [
+        { name: "Deep Squat & Mobility Flow", phases: ["Hip & Ankle Openers", "Assisted Deep Squat", "Deep Squat Hold Practice", "Full Mobility Flow"] },
+        { name: "Crisp Shadow Boxing Flow", phases: ["Stance & 1-2 Footwork", "Combo Rounds", "Head Movement & Angles", "High-Tempo Flow"] },
+        { name: "20 Consecutive Double-Unders", phases: ["Invisible / Single Bounce", "High Power Singles", "Single-Single-Double Rhythm", "20 Consecutive Double-Unders"] }
+      ],
+      Perception: [
+        { name: "30s Eyes-Open Balance", phases: ["10s Eyes-Open (Each Side)", "20s Eyes-Open", "Head-Turns Balance", "30s Solid Hold"] },
+        { name: "60s Eyes-Closed Balance", phases: ["30s Eyes-Open", "30s Head-Turns", "30s Eyes-Closed", "60s Eyes-Closed (Each Side)"] },
+        { name: "Free-Standing Handstand", phases: ["Pike Hold & Wrist Prep", "Chest-to-Wall Hold", "Heel Pulls / Kick-Up Balance", "Free-Standing Handstand"] }
+      ],
+      Vitality: [
+        { name: "Consistent Sleep Schedule", phases: ["Wind-Down 3 Days/Wk", "Screen-Free Before Bed", "5 Days/Wk On-Time Bedtime", "Effortless Circadian Rhythm"] },
+        { name: "Social Connection Habit", phases: ["Text 1 Friend/Family Weekly", "Voice Call Every 2 Weeks", "Weekly Catch-Up Call / Coffee", "Strong Check-In Rhythm"] },
+        { name: "Daily 2L Hydration", phases: ["Morning Glass of Water", "1.5L Daily Tracking", "2L + 1 Whole-Food Meal", "Effortless Daily Habit"] }
+      ],
+      Intelligence: [
+        { name: "Read 1 Book / Month", phases: ["Reading Before Bed", "Consistent Daily Pages", "Finish 1st Full Book", "1 Book/Month Habit"] },
+        { name: "Learn a New Language", phases: ["Daily Flashcards", "Basic Phrases & Listening", "Short Writing/Speaking", "Simple Real Conversation"] },
+        { name: "Master a Craft / Coding / Study", phases: ["Setup & Fundamentals", "Focused Practice Drills", "Complete 1 Small Project", "Consistent Creative Practice"] }
+      ]
+    };
+
+    let activeCustomGoalSkill = null;
+
+    function handleGoalDropdownChange(skill, value) {
+      if (value === "__custom__") {
+        openCustomGoalModal(skill);
+        return;
+      }
+      if (!state.profile.goals) state.profile.goals = {};
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      state.profile.goals[skill] = value === "__none__" ? "" : value;
+      if (value !== "__none__") {
+        state.profile.goalPhases[skill] = 1;
+      }
+      saveState();
+      renderSettings();
+    }
+
+    function openCustomGoalModal(skill) {
+      activeCustomGoalSkill = skill;
+      const existing = (state.profile.customGoals && state.profile.customGoals[skill]) || { title: "", phases: ["", "", "", ""] };
+      document.getElementById("customGoalModalTitle").textContent = `🎯 Custom ${skill} Goal`;
+      document.getElementById("cgTitle").value = existing.title || "";
+      document.getElementById("cgP1").value = existing.phases[0] || "";
+      document.getElementById("cgP2").value = existing.phases[1] || "";
+      document.getElementById("cgP3").value = existing.phases[2] || "";
+      document.getElementById("cgP4").value = existing.phases[3] || "";
+      document.getElementById("customGoalModal").classList.add("active");
+    }
+
+    function closeCustomGoalModal() {
+      activeCustomGoalSkill = null;
+      document.getElementById("customGoalModal").classList.remove("active");
+      renderSettings();
+    }
+
+    function saveCustomGoal() {
+      const skill = activeCustomGoalSkill;
+      if (!skill) return;
+      const title = document.getElementById("cgTitle").value.trim() || `Custom ${skill} Goal`;
+      const phases = [
+        document.getElementById("cgP1").value.trim() || "Phase 1",
+        document.getElementById("cgP2").value.trim() || "Phase 2",
+        document.getElementById("cgP3").value.trim() || "Phase 3",
+        document.getElementById("cgP4").value.trim() || "Phase 4"
+      ];
+      if (!state.profile.customGoals) state.profile.customGoals = {};
+      if (!state.profile.goals) state.profile.goals = {};
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      state.profile.customGoals[skill] = { title, phases };
+      state.profile.goals[skill] = title;
+      state.profile.goalPhases[skill] = 1;
+      saveState();
+      closeCustomGoalModal();
+      showToast(`🎯 Saved custom 4-phase goal for ${skill}!`);
+    }
+
+    function changeGoalPhase(skill, delta) {
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      const cur = Math.max(1, Math.min(4, state.profile.goalPhases[skill] || 1));
+      const next = Math.max(1, Math.min(4, cur + delta));
+      if (next === cur) return;
+      state.profile.goalPhases[skill] = next;
+      saveState();
+      renderSettings();
+      showToast(`📈 ${skill} set to Phase ${next} / 4`);
+    }
+
+    function renderPersonalGoalsSettings() {
+      const container = document.getElementById("personalGoalsContainer");
+      const toggle = document.getElementById("togglePersonalGoals");
+      const enabled = state.features.personalGoals !== false;
+      if (toggle) toggle.checked = enabled;
+      if (!container) return;
+
+      container.style.display = enabled ? "block" : "none";
+      if (!enabled) return;
+
+      const skills = [
+        { key: "Strength", color: "var(--stat-str)" },
+        { key: "Endurance", color: "var(--stat-end)" },
+        { key: "Agility", color: "var(--stat-agi)" },
+        { key: "Perception", color: "var(--stat-per)" },
+        { key: "Vitality", color: "var(--stat-vit)" },
+        { key: "Intelligence", color: "var(--stat-int)" }
+      ];
+
+      container.innerHTML = skills.map(({ key, color }) => {
+        const curGoal = (state.profile.goals && state.profile.goals[key]) || "";
+        const curPhase = Math.max(1, Math.min(4, (state.profile.goalPhases && state.profile.goalPhases[key]) || 1));
+        const templates = GOAL_TEMPLATES[key] || [];
+        const customObj = state.profile.customGoals && state.profile.customGoals[key];
+        const isCustomActive = customObj && curGoal === customObj.title;
+
+        let activePhaseLabel = "";
+        if (curGoal) {
+          if (isCustomActive) {
+            activePhaseLabel = customObj.phases[curPhase - 1] || `Phase ${curPhase}`;
+          } else {
+            const tmpl = templates.find(t => t.name === curGoal);
+            activePhaseLabel = tmpl ? tmpl.phases[curPhase - 1] : `Phase ${curPhase}`;
+          }
+        }
+
+        const optionsHtml = [
+          `<option value="__none__" ${!curGoal ? "selected" : ""}>None</option>`,
+          ...templates.map(t => `<option value="${t.name.replace(/"/g, "&quot;")}" ${curGoal === t.name ? "selected" : ""}>${t.name}</option>`),
+          isCustomActive ? `<option value="${customObj.title.replace(/"/g, "&quot;")}" selected>★ ${customObj.title}</option>` : "",
+          `<option value="__custom__">Custom...</option>`
+        ].join("");
+
+        return `
+          <div class="form-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="form-label" style="color:${color};">${key}</span>
+              <select style="max-width:210px; flex:1;" onchange="handleGoalDropdownChange('${key}', this.value)">
+                ${optionsHtml}
+              </select>
+            </div>
+            ${curGoal ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.74rem; background:var(--bg-surface-alt); padding:6px 8px; border-radius:var(--radius-btn);">
+                <div style="min-width:0;">
+                  <strong style="color:${color};">Phase ${curPhase}/4:</strong>
+                  <span style="color:var(--text-secondary);">${activePhaseLabel}</span>
+                </div>
+                <div style="display:flex; gap:4px; flex-shrink:0;">
+                  <button class="btn btn-sm" ${curPhase <= 1 ? "disabled" : ""} onclick="changeGoalPhase('${key}', -1)">◀ Prev</button>
+                  <button class="btn btn-sm" ${curPhase >= 4 ? "disabled" : ""} onclick="changeGoalPhase('${key}', 1)">Next ▶</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     /* ==========================================================================
@@ -2511,7 +2806,10 @@
       const hasDebuff = !!state.player.activeDebuff;
 
       coreAttributes.forEach(attr => {
-        const pool = getAllExercises().filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex));
+        const focusPool = getAllExercises().filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex) && exerciseMatchesFocus(ex));
+        const pool = focusPool.length > 0
+          ? focusPool
+          : getAllExercises().filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex));
         const fallbackPool = pool.length > 0 ? pool : getAllExercises().filter(ex => ex.skills[0] === attr);
 
         let healthyPool = fallbackPool.filter(ex => {
@@ -2556,7 +2854,10 @@
     function rerollCoreQuest(index) {
       const current = state.daily.coreQuests[index];
       const attr = current.primaryAttr;
-      const candidates = getAllExercises().filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex));
+      const focusCandidates = getAllExercises().filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex) && exerciseMatchesFocus(ex));
+      const candidates = focusCandidates.length > 0
+        ? focusCandidates
+        : getAllExercises().filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex));
       if (candidates.length === 0) return;
 
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
@@ -2815,6 +3116,32 @@
       q.completed = false;
       q.progress = 0;
       q.sideDone = false;
+      saveState();
+      renderAll();
+      showToast("➕ Bonus set started!");
+    }
+
+    function resetCoreQuest(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      if (q.completed && q.rewardRecord) {
+        const rec = q.rewardRecord;
+        deductGeneralXp(rec.totalXp || 0);
+        if (Array.isArray(rec.skills)) {
+          deductSkillXp(rec.skills[0], rec.primaryXp || 0);
+          deductSkillXp(rec.skills[1], rec.secXp || 0);
+          deductSkillXp(rec.skills[2], rec.tertXp || 0);
+        }
+        if (rec.goldEarned) {
+          state.player.goldBalance = Math.max(0, (state.player.goldBalance || 0) - rec.goldEarned);
+          state.player.monthlyGoldEarned = Math.max(0, (state.player.monthlyGoldEarned || 0) - rec.goldEarned);
+        }
+        if (rec.staminaCost) {
+          state.player.stamina = Math.min(getMaxStamina(), (state.player.stamina || 0) + rec.staminaCost);
+        }
+      }
+      q.progress = 0;
+      q.sideDone = false;
       q.completed = false;
       q.rewardRecord = null;
       saveState();
@@ -2898,22 +3225,48 @@
 
     function chooseHiddenGoalQuest() {
       const goals = state.profile.goals || {};
-      const customEntries = Object.entries(goals).filter(([_, val]) => val && val.trim().length > 0);
+      const phases = state.profile.goalPhases || {};
+      const customGoals = state.profile.customGoals || {};
+      const excludeName = typeof arguments[0] === "string" ? arguments[0] : null;
+      let customEntries = Object.entries(goals).filter(([_, val]) => val && val.trim().length > 0);
+      if (excludeName && customEntries.length > 1) {
+        const filtered = customEntries.filter(([_, val]) => !excludeName.includes(val));
+        if (filtered.length > 0) customEntries = filtered;
+      }
+
       let quest;
       if (customEntries.length > 0) {
         const [skill, goalText] = customEntries[Math.floor(Math.random() * customEntries.length)];
-        const lv = state.player.skills[skill]?.level || 1;
+        const lv = Math.max(1, (state.player.skills[skill] && state.player.skills[skill].level) || 1);
+        const mins = Math.min(35, Math.round(5 + 30 * Math.pow((lv - 1) / 99, 1.27)));
+        const curPhase = Math.max(1, Math.min(4, phases[skill] || 1));
+
+        let phaseText = "";
+        const customObj = customGoals[skill];
+        if (customObj && customObj.title === goalText) {
+          phaseText = customObj.phases[curPhase - 1] || `Phase ${curPhase}`;
+        } else {
+          const tpl = (GOAL_TEMPLATES[skill] || []).find(t => t.name === goalText);
+          phaseText = tpl ? (tpl.phases[curPhase - 1] || tpl.phases[0]) : "";
+        }
+
         quest = {
           name: `Goal Drill: ${goalText}`,
+          phaseTag: phaseText ? `Phase ${curPhase}/4: ${phaseText}` : "",
           skill,
-          target: `${10 + lv * 2} mins focused progression`,
+          targetMins: mins,
+          progressMins: 0,
+          target: `Accumulate ${mins} mins`,
           completed: false
         };
       } else {
         quest = {
           name: "Dead-Hang / Isometric Core Mastery",
+          phaseTag: "Phase 1/4: Accumulated hold",
           skill: "Strength",
-          target: "60 sec total hold",
+          targetMins: 1,
+          progressMins: 0,
+          target: "Accumulate 1 min",
           completed: false
         };
       }
@@ -2923,6 +3276,11 @@
       renderAll();
       switchView("quests", document.querySelectorAll(".nav-item")[0]);
       showToast(`🔥 Hidden Goal Quest unlocked: ${quest.name}`);
+    }
+
+    function rerollOvertimeQuest() {
+      const curName = state.daily.overtimeQuest ? state.daily.overtimeQuest.name : null;
+      chooseHiddenGoalQuest(curName);
     }
 
     function repeatDailyExercise(index) {
@@ -3213,6 +3571,8 @@
           ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset progress">↺</button>`
           : "";
 
+        const eqLabel = formatEquipmentLabel(ex.equipmentReq);
+
         return `
           <div class="card ${q.completed ? "completed" : ""}">
             <div class="quest-top">
@@ -3222,6 +3582,7 @@
                   <span class="tag ${tagClass}">${q.primaryAttr}</span>
                   <span class="tag">Tier ${q.tierIdx}</span>
                   <span class="tag">${ex.muscle}</span>
+                  ${eqLabel ? `<span class="tag">🏋️ ${eqLabel}</span>` : ""}
                   ${ex.perSide ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${q.sideDone ? "Side 2/2 (Right)" : "Side 1/2 (Left)"}</span>` : ""}
                   ${state.features.survivalBars ? `<span class="tag">-${ex.staminaCost} STM</span>` : ""}
                   ${maxSets > 1 ? `<span class="tag">Set ${doneSets}/${maxSets}</span>` : ""}
@@ -3252,6 +3613,9 @@
       const otContainer = document.getElementById("overtimeContainer");
       if (state.daily.overtimeQuest) {
         const ot = state.daily.overtimeQuest;
+        const targetMins = ot.targetMins || 15;
+        const progMins = ot.progressMins || 0;
+        const pct = Math.min(100, Math.round((progMins / Math.max(1, targetMins)) * 100));
         otWrap.style.display = "block";
         otContainer.innerHTML = `
           <div class="card ${ot.completed ? "completed" : ""}" style="border-color: var(--accent-secondary);">
@@ -3260,13 +3624,28 @@
                 <div class="quest-name">🔥 ${ot.name}</div>
                 <div class="quest-meta" style="margin-top:4px;">
                   <span class="tag tag-${(ot.skill || "Strength").slice(0, 3).toLowerCase()}">${ot.skill || "Strength"}</span>
+                  ${ot.phaseTag ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${ot.phaseTag}</span>` : ""}
                   <span class="tag">${ot.target}</span>
                 </div>
               </div>
-              ${ot.completed
-                ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
-                : `<button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete</button>`}
+              <div style="display:flex; gap:4px;">
+                ${!ot.completed ? `<button class="btn btn-sm" onclick="rerollOvertimeQuest()" title="Reroll goal">🎲</button>` : ""}
+              </div>
             </div>
+            ${!ot.completed ? `
+              <div class="quest-progress-row">
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct}%; background:var(--accent-secondary);"></div>
+                </div>
+                <span class="bar-val" style="width:auto;">${progMins} / ${targetMins} min</span>
+              </div>
+              <div class="quest-controls">
+                <div class="btn-group">
+                  <button class="btn btn-sm" onclick="openOvertimeTimer()">⏱ Timer</button>
+                  <button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete</button>
+                </div>
+              </div>
+            ` : `<span class="tag" style="color:var(--accent-primary);">Done</span>`}
           </div>
         `;
       } else {
@@ -3750,13 +4129,14 @@
         cb.checked = hobs.includes(cb.value);
       });
 
-      const goals = state.profile.goals || {};
-      document.getElementById("goalStrength").value = goals.Strength || "";
-      document.getElementById("goalEndurance").value = goals.Endurance || "";
-      document.getElementById("goalAgility").value = goals.Agility || "";
-      document.getElementById("goalPerception").value = goals.Perception || "";
-      document.getElementById("goalVitality").value = goals.Vitality || "";
-      document.getElementById("goalIntelligence").value = goals.Intelligence || "";
+      const focus = Array.isArray(state.profile.trainingFocus) && state.profile.trainingFocus.length > 0
+        ? state.profile.trainingFocus
+        : ["mobility", "calisthenics", "strength"];
+      document.querySelectorAll(".cfg-focus").forEach(cb => {
+        cb.checked = focus.includes(cb.value);
+      });
+
+      renderPersonalGoalsSettings();
 
       document.getElementById("cfgStaminaName").value = state.rewardConfig.staminaName;
       document.getElementById("cfgHealthName").value = state.rewardConfig.healthName;
@@ -4050,15 +4430,53 @@
     /* ==========================================================================
        EXERCISE / HOLD TIMER (5s Prep Countdown, Persistent & Per-Side Support)
        ========================================================================== */
+    let timerAudioCtx = null;
+
+    function playTimerChime(type = "complete") {
+      if (!timerState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!timerAudioCtx) timerAudioCtx = new AudioCtx();
+        if (timerAudioCtx.state === "suspended") timerAudioCtx.resume();
+
+        const now = timerAudioCtx.currentTime;
+        const notes = type === "complete"
+          ? [523.25, 659.25, 783.99] // C5 -> E5 -> G5
+          : type === "interval"
+            ? [587.33, 587.33] // double D5 ping
+            : [440]; // A4 start beep
+
+        notes.forEach((freq, i) => {
+          const osc = timerAudioCtx.createOscillator();
+          const gain = timerAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(timerAudioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.3);
+        });
+      } catch (e) {
+        console.warn("Audio chime unavailable:", e);
+      }
+    }
+
     let timerState = {
       questIdx: null,
+      isOvertime: false,
       intervalId: null,
       mode: "idle", // "idle" | "prep" | "running" | "paused"
       prepLeft: 5,
       elapsedSec: 0,
       targetSec: 60,
       perSide: false,
-      currentSide: 1 // 1 = Left, 2 = Right
+      currentSide: 1, // 1 = Left, 2 = Right
+      soundEnabled: true,
+      intervalMin: 0
     };
 
     function formatTimerSec(sec) {
@@ -4082,16 +4500,67 @@
 
       timerState = {
         questIdx: index,
+        isOvertime: false,
         intervalId: null,
         mode: "idle",
         prepLeft: 5,
         elapsedSec: sideElapsed,
         targetSec,
         perSide,
-        currentSide
+        currentSide,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
       };
 
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
       document.getElementById("timerModalTitle").textContent = `⏱ ${ex.tiers[q.tierIdx]}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function openOvertimeTimer() {
+      const ot = state.daily.overtimeQuest;
+      if (!ot || ot.completed) return;
+
+      clearInterval(timerState.intervalId);
+      const targetMins = ot.targetMins || 15;
+      const targetSec = Math.round(targetMins * 60);
+      const elapsedSec = Math.min(targetSec, Math.round((ot.progressMins || 0) * 60));
+
+      timerState = {
+        questIdx: null,
+        isOvertime: true,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec,
+        targetSec,
+        perSide: false,
+        currentSide: 1,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
+      };
+
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
+      document.getElementById("timerModalTitle").textContent = `🔥 ${ot.name}`;
       updateTimerUi();
       document.getElementById("exerciseTimerModal").classList.add("active");
     }
@@ -4137,6 +4606,14 @@
     }
 
     function persistTimerProgress() {
+      if (timerState.isOvertime) {
+        const ot = state.daily.overtimeQuest;
+        if (!ot) return;
+        ot.progressMins = Math.min(ot.targetMins || 15, Number((timerState.elapsedSec / 60).toFixed(2)));
+        saveState();
+        renderAll();
+        return;
+      }
       const q = state.daily.coreQuests[timerState.questIdx];
       const ex = q && findExerciseById(q.exerciseId);
       if (!q || !ex) return;
@@ -4168,6 +4645,7 @@
           timerState.prepLeft -= 1;
           if (timerState.prepLeft <= 0) {
             timerState.mode = "running";
+            playTimerChime("start");
             if (navigator.vibrate) navigator.vibrate(120);
           }
           updateTimerUi();
@@ -4178,11 +4656,25 @@
           persistTimerProgress();
           updateTimerUi();
 
+          if (timerState.intervalMin > 0 && timerState.elapsedSec < timerState.targetSec) {
+            const stepSec = timerState.intervalMin * 60;
+            if (timerState.elapsedSec % stepSec === 0) {
+              playTimerChime("interval");
+              if (navigator.vibrate) navigator.vibrate(80);
+              const minsHit = Math.round(timerState.elapsedSec / 60);
+              showToast(`⏱ ${minsHit} min mark reached! Keep going or pause to rest.`);
+            }
+          }
+
           if (timerState.elapsedSec >= timerState.targetSec) {
             clearInterval(timerState.intervalId);
+            playTimerChime("complete");
             if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 
-            if (timerState.perSide && timerState.currentSide === 1) {
+            if (timerState.isOvertime) {
+              closeExerciseTimer(false);
+              completeOvertimeQuest();
+            } else if (timerState.perSide && timerState.currentSide === 1) {
               timerState.currentSide = 2;
               timerState.elapsedSec = 0;
               timerState.mode = "idle";
@@ -4212,7 +4704,7 @@
     function closeExerciseTimer(saveProgress = true) {
       clearInterval(timerState.intervalId);
       timerState.intervalId = null;
-      if (saveProgress && timerState.questIdx !== null) {
+      if (saveProgress && (timerState.isOvertime || timerState.questIdx !== null)) {
         persistTimerProgress();
       }
       document.getElementById("exerciseTimerModal").classList.remove("active");
