@@ -3,32 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#090c12" id="metaThemeColor" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="QuestLog RPG" />
-  <!-- Dynamic Theme-Linked SVG App Icons -->
-  <link rel="icon" type="image/svg+xml" id="appFavicon" href="" />
-  <link rel="apple-touch-icon" id="appTouchIcon" href="" />
-  <link rel="manifest" id="appManifest" href="" />
-  <title>QuestLog RPG — Gamified Fitness & Habit Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" id="metaThemeColor" content="#090c12" />
+  <title>QuestLog RPG</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="appTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appManifest" rel="manifest" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Lora:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       THEME & MODE VARIABLES
-       1. Shadow System (Solo Leveling inspired)
-       2. Cozy Valley (8-Bit Stardew Valley inspired)
-       3. Woodland Flora (Pastel Nature: Greens, Browns, Dark Reds, Blues)
-       ========================================================================== */
     :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --radius-card: 12px;
       --radius-btn: 8px;
-      --font-display: 'Rajdhani', sans-serif;
-      --font-body: 'Inter', sans-serif;
       --border-width: 1px;
-      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
 
     /* 1. SHADOW SYSTEM - DARK (Default) */
@@ -853,6 +842,14 @@
           <input type="time" id="obWakeTime" value="06:00" oninput="updateCalibrationPreview()" />
         </div>
         <div class="calib-field">
+          <label>Bedtime (HP Drain Target)</label>
+          <input type="time" id="obBedtime" value="22:30" oninput="updateCalibrationPreview()" />
+        </div>
+        <div class="calib-field">
+          <label>Daily Walk/Run Cap (km)</label>
+          <input type="number" id="obDistanceCap" min="1" max="42" step="0.5" value="5" oninput="updateCalibrationPreview()" />
+        </div>
+        <div class="calib-field">
           <label>Gender (for optional debuffs)</label>
           <select id="obGender" onchange="updateCalibrationPreview()">
             <option value="other">Prefer not to say / Other</option>
@@ -864,6 +861,15 @@
           <label>Age</label>
           <input type="number" id="obAge" min="13" max="120" value="28" oninput="updateCalibrationPreview()" />
         </div>
+      </div>
+
+      <div style="font-size: 0.78rem; font-weight: 700; margin-top: 8px; color: var(--accent-primary);">
+        Training Focus (Select one or any combination)
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; font-size: 0.76rem;">
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="mobility" checked> Mobility &amp; Longevity</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="calisthenics" checked> Calisthenics / Home Gym</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="ob-focus" value="strength" checked> Strength &amp; Hypertrophy (Gym)</label>
       </div>
 
       <div style="font-size: 0.78rem; font-weight: 700; margin-top: 8px; color: var(--accent-primary);">
@@ -962,6 +968,27 @@
             <option value="4">Explosive (High-intensity plyo)</option>
           </select>
         </div>
+
+        <div class="calib-field">
+          <label>Intelligence Focus Area</label>
+          <select id="obIntFocus" onchange="updateCalibrationPreview()">
+            <option value="reading" selected>Reading &amp; Study</option>
+            <option value="writing">Creative Writing</option>
+            <option value="coding">Coding &amp; Tech</option>
+            <option value="research">Academic Research</option>
+            <option value="craft">Craft / Strategy / Music</option>
+          </select>
+        </div>
+
+        <div class="calib-field">
+          <label>Intelligence Weekly Rhythm</label>
+          <select id="obIntFreq" onchange="updateCalibrationPreview()">
+            <option value="0">Just starting out</option>
+            <option value="1" selected>1–2× per week</option>
+            <option value="2">3–4× per week</option>
+            <option value="3">Daily / Deep Mastery</option>
+          </select>
+        </div>
       </div>
 
       <div class="calib-preview" id="calibPreviewBox"></div>
@@ -982,11 +1009,11 @@
         How is your mental capacity &amp; mood right now? This sets your starting <strong>HP (Health)</strong> for the day.
       </p>
       <div class="mood-row">
-        <button class="mood-btn" onclick="submitMoodCheckIn(20, '☹️')">☹️<span>20</span></button>
-        <button class="mood-btn" onclick="submitMoodCheckIn(40, '🙁')">🙁<span>40</span></button>
-        <button class="mood-btn" onclick="submitMoodCheckIn(60, '😐')">😐<span>60</span></button>
-        <button class="mood-btn" onclick="submitMoodCheckIn(80, '🙂')">🙂<span>80</span></button>
-        <button class="mood-btn" onclick="submitMoodCheckIn(100, '😄')">😄<span>100</span></button>
+        <button class="mood-btn" onclick="submitMoodCheckIn(20, '☹️')">☹️<span>20%</span></button>
+        <button class="mood-btn" onclick="submitMoodCheckIn(40, '🙁')">🙁<span>40%</span></button>
+        <button class="mood-btn" onclick="submitMoodCheckIn(60, '😐')">😐<span>60%</span></button>
+        <button class="mood-btn" onclick="submitMoodCheckIn(80, '🙂')">🙂<span>80%</span></button>
+        <button class="mood-btn" onclick="submitMoodCheckIn(100, '😄')">😄<span>100%</span></button>
       </div>
       <button class="btn btn-sm" style="margin-top: 4px;" onclick="closeMoodModal()">Maybe Later</button>
     </div>
@@ -1009,6 +1036,114 @@
         Or repeat one of today's Daily Exercises:
       </div>
       <div id="repeatExerciseList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- LEVEL UP REWARD MODAL -->
+  <div id="levelUpModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 400px; text-align: center;">
+      <div style="font-size: 2.6rem; margin-bottom: 6px;">🎉</div>
+      <h2 class="display-font" style="font-size: 1.35rem; color: var(--accent-primary); margin-bottom: 4px;" id="levelUpTitle">LEVEL UP!</h2>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;" id="levelUpSubtitle">
+        You reached a new rank and earned 3 reward coupons!
+      </p>
+      <div id="levelUpRewardsList" style="display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom: 16px;"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="closeLevelUpModal()">Claim Rewards</button>
+    </div>
+  </div>
+
+  <!-- SPEND GOLD MODAL -->
+  <div id="spendGoldModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;">🪙 Spend Hobby Gold</h2>
+        <button class="btn btn-sm" onclick="closeSpendGoldModal()">✕</button>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+        Available balance: <strong style="color: var(--gold-color);" id="spendGoldAvailable">0 Gold</strong>
+      </p>
+      <div class="calib-field" style="margin-bottom: 10px;">
+        <label for="spendGoldAmount">Amount to spend</label>
+        <input type="number" id="spendGoldAmount" min="1" step="1" placeholder="e.g. 25" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom: 14px;">
+        <label for="spendGoldNote">What did you buy? (Optional)</label>
+        <input type="text" id="spendGoldNote" placeholder="e.g. New book, woodworking tool" style="width:100%; text-align:left;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeSpendGoldModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmSpendGold()">Confirm Spend</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM 4-PHASE GOAL MODAL -->
+  <div id="customGoalModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 400px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;" id="customGoalModalTitle">🎯 Custom 4-Phase Goal</h2>
+        <button class="btn btn-sm" onclick="closeCustomGoalModal()">✕</button>
+      </div>
+      <div class="calib-field" style="margin-bottom:8px;">
+        <label for="cgTitle">Goal Name</label>
+        <input type="text" id="cgTitle" placeholder="e.g. First Bar Muscle-Up" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP1">Phase 1 (Foundation)</label>
+        <input type="text" id="cgP1" placeholder="e.g. High Pull-Ups &amp; Straight-Bar Dips" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP2">Phase 2 (Strength / Volume)</label>
+        <input type="text" id="cgP2" placeholder="e.g. Explosive Chest-to-Bar" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:6px;">
+        <label for="cgP3">Phase 3 (Integration)</label>
+        <input type="text" id="cgP3" placeholder="e.g. Banded Muscle-Up Transitions" style="width:100%; text-align:left;" />
+      </div>
+      <div class="calib-field" style="margin-bottom:12px;">
+        <label for="cgP4">Phase 4 (Mastery)</label>
+        <input type="text" id="cgP4" placeholder="e.g. Strict Bar Muscle-Up" style="width:100%; text-align:left;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="closeCustomGoalModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCustomGoal()">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE / HOLD TIMER MODAL -->
+  <div id="exerciseTimerModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 380px; text-align: center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 class="display-font" style="font-size: 1.05rem;" id="timerModalTitle">⏱ Exercise Timer</h2>
+        <button class="btn btn-sm" onclick="closeExerciseTimer(true)">✕</button>
+      </div>
+      <div id="timerSideBadge" class="tag" style="display:none; margin:0 auto 8px; border-color:var(--accent-primary); color:var(--accent-primary);">Side 1 / 2 • Left</div>
+      <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;" id="timerStatusText">Ready — 5s prep countdown on Start/Resume</div>
+      <div class="display-font" style="font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-primary); margin: 6px 0;" id="timerClockDisplay">00:00</div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;" id="timerTargetLabel">Target: 00:00</div>
+      <div class="bar-track" style="height: 10px; margin-bottom: 12px;">
+        <div class="bar-fill" id="timerProgressBar" style="width: 0%; background: var(--accent-primary);"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px; font-size:0.74rem;">
+        <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="timerSoundToggle" checked onchange="timerState.soundEnabled = this.checked">
+          <span>🔊 Sound Chime</span>
+        </label>
+        <div id="timerIntervalWrap" style="display:none; align-items:center; gap:5px;">
+          <span style="color:var(--text-muted);">Interval:</span>
+          <select id="timerIntervalSelect" onchange="timerState.intervalMin = Number(this.value)" style="padding:3px 6px; font-size:0.74rem;">
+            <option value="0">Off</option>
+            <option value="1">Every 1m</option>
+            <option value="2">Every 2m</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="timerStartPauseBtn" onclick="toggleExerciseTimer()">▶ Start</button>
+        <button class="btn" onclick="resetExerciseTimer()">↺ Reset</button>
+        <button class="btn" onclick="closeExerciseTimer(true)">Save &amp; Close</button>
+      </div>
     </div>
   </div>
 
@@ -1084,6 +1219,7 @@
     <main id="view-quests" class="view active">
       <div id="debuffBanner" style="display:none; background: var(--bg-surface-alt); border: 1px solid var(--stat-str); border-radius: var(--radius-card); padding: 8px 12px; margin-bottom: 10px; font-size: 0.8rem; display:flex; justify-content:space-between; align-items:center;"></div>
       <div id="lowVitalityBanner" class="low-vit-banner" style="display:none;"></div>
+      <div id="bedtimeBanner" style="display:none; background: var(--bg-surface-alt); border: 2px solid var(--accent-secondary); border-radius: var(--radius-card); padding: 10px 12px; margin-bottom: 12px; font-size: 0.82rem; justify-content: space-between; align-items: center; gap: 10px;"></div>
 
       <!-- ACTIVE OUTING / SPECIAL EVENT COUPON QUEST -->
       <div id="activeEventWrapper" style="display: none;">
@@ -1136,10 +1272,31 @@
       </div>
 
       <div class="section-header">
+        <h2 class="section-title">⚡ Stamina &amp; Health Details</h2>
+        <span class="section-sub">Scales with Level &amp; Vitality</span>
+      </div>
+      <div class="card" id="statsVitalsCard"></div>
+
+      <div class="section-header">
         <h2 class="section-title">📊 Attribute Matrix</h2>
         <span class="section-sub">60% / 25% / 15% Split</span>
       </div>
       <div class="stat-grid" id="statsGridContainer"></div>
+
+      <div class="section-header">
+        <h2 class="section-title">🎯 Personal Goals &amp; Phases</h2>
+        <label class="switch" title="Show or deactivate phased goals for Hidden Quests">
+          <input type="checkbox" id="togglePersonalGoals" onchange="toggleFeature('personalGoals', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="card" id="personalGoalsContainer"></div>
+
+      <div class="section-header">
+        <h2 class="section-title">📅 7-Day Activity Heatmap</h2>
+        <span class="section-sub" id="heatmapStreakSummary">Last 7 Days</span>
+      </div>
+      <div class="card" id="activityHeatmapCard"></div>
 
       <div class="section-header">
         <h2 class="section-title">🛡️ Muscle Recovery Status</h2>
@@ -1197,6 +1354,13 @@
         </div>
         <div class="card" id="lootboxCard"></div>
       </div>
+
+      <!-- SPEND & REWARD LOG -->
+      <div class="section-header">
+        <h2 class="section-title">📜 Spend &amp; Reward Log</h2>
+        <button class="btn btn-sm" onclick="toggleHistoryLog()" id="toggleHistoryBtn">Show</button>
+      </div>
+      <div class="card" id="historyLogCard" style="display: none;"></div>
     </main>
 
     <!-- ======================================================================
@@ -1223,89 +1387,28 @@
         </div>
         <div class="form-row">
           <div>
-            <div class="form-label">Status Debuffs</div>
-            <div class="form-desc">Lowers target volume &amp; temporarily eases difficulty tier</div>
+            <div class="form-label">Bedtime</div>
+            <div class="form-desc">HP drains toward ~25 at bedtime &amp; triggers a wind-down prompt</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-            <button class="btn btn-sm" onclick="applyDebuff('sick', 2)">🤒 Sick (2d)</button>
-            <button class="btn btn-sm" id="btnPeriodDebuff" onclick="applyDebuff('period', 4)" style="display:none;">🩸 Period (4d)</button>
-            <button class="btn btn-sm" id="btnClearDebuff" onclick="clearDebuff()" style="display:none;">✕ Clear</button>
+          <input type="time" id="cfgBedtime" value="22:30" onchange="updateBedtimeSetting(this.value)" />
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Daily Distance Cap (km)</div>
+            <div class="form-desc">Caps Running/Walking targets for high-level scaling (up to Lv. 100)</div>
           </div>
+          <input type="number" id="cfgDistanceCap" min="1" max="42" step="0.5" value="5" onchange="updateDistanceCapSetting(this.value)" />
         </div>
-      </div>
-
-      <div class="section-header">
-        <h2 class="section-title">🏋️ Equipment &amp; Gym Days</h2>
-      </div>
-      <div class="card">
-        <div style="font-size: 0.78rem; margin-bottom: 8px; color: var(--text-secondary);">Home Equipment:</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.78rem; margin-bottom:10px;">
-          <label><input type="checkbox" id="cfgEqPullup" onchange="updateEquipmentSettings()"> Pull-Up Bar</label>
-          <label><input type="checkbox" id="cfgEqRings" onchange="updateEquipmentSettings()"> Rings</label>
-          <label><input type="checkbox" id="cfgEqParallettes" onchange="updateEquipmentSettings()"> Parallettes</label>
-          <label><input type="checkbox" id="cfgEqJumpRope" onchange="updateEquipmentSettings()"> Jump Rope</label>
-          <label><input type="checkbox" id="cfgEqKettlebell" onchange="updateEquipmentSettings()"> Kettlebell / DB</label>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:0.78rem; border-top:1px solid var(--border-color); padding-top:8px;">
-          <label style="font-weight:600;"><input type="checkbox" id="cfgGymMember" onchange="updateEquipmentSettings()"> Gym Member</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="1" onchange="updateEquipmentSettings()"> Mon</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="2" onchange="updateEquipmentSettings()"> Tue</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="3" onchange="updateEquipmentSettings()"> Wed</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="4" onchange="updateEquipmentSettings()"> Thu</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="5" onchange="updateEquipmentSettings()"> Fri</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="6" onchange="updateEquipmentSettings()"> Sat</label>
-          <label><input type="checkbox" class="cfg-gym-day" value="0" onchange="updateEquipmentSettings()"> Sun</label>
-        </div>
-      </div>
-
-      <div class="section-header">
-        <h2 class="section-title">🎯 Hobby Filter (Side Quests)</h2>
-      </div>
-      <div class="card">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.78rem;">
-          <label><input type="checkbox" class="cfg-hobby" value="reading" onchange="updateHobbySettings()"> Reading</label>
-          <label><input type="checkbox" class="cfg-hobby" value="cooking" onchange="updateHobbySettings()"> Cooking</label>
-          <label><input type="checkbox" class="cfg-hobby" value="fermentation" onchange="updateHobbySettings()"> Fermentation</label>
-          <label><input type="checkbox" class="cfg-hobby" value="crafts" onchange="updateHobbySettings()"> Crafts / Wood</label>
-          <label><input type="checkbox" class="cfg-hobby" value="strategy" onchange="updateHobbySettings()"> Strategy / Chess</label>
-          <label><input type="checkbox" class="cfg-hobby" value="art" onchange="updateHobbySettings()"> Art</label>
-          <label><input type="checkbox" class="cfg-hobby" value="music" onchange="updateHobbySettings()"> Music</label>
-          <label><input type="checkbox" class="cfg-hobby" value="outdoors" onchange="updateHobbySettings()"> Outdoors</label>
-          <label><input type="checkbox" class="cfg-hobby" value="recovery" onchange="updateHobbySettings()"> Recovery</label>
-          <label><input type="checkbox" class="cfg-hobby" value="workday" onchange="updateHobbySettings()"> Workday</label>
-        </div>
-      </div>
-
-      <div class="section-header">
-        <h2 class="section-title">🌟 Optional Per-Skill Goals</h2>
-      </div>
-      <div class="card">
-        <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px;">
-          Used to generate <strong>Hidden Goal Quests</strong> when you drink a Stamina Potion (auto-scaled to your level). Leave blank for default exercise variations.
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-str);">Strength</span>
-          <input type="text" id="goalStrength" placeholder="e.g. Muscle-Up" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-end);">Endurance</span>
-          <input type="text" id="goalEndurance" placeholder="e.g. 5km Non-Stop Run" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-agi);">Agility</span>
-          <input type="text" id="goalAgility" placeholder="e.g. Double-Unders" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-per);">Perception</span>
-          <input type="text" id="goalPerception" placeholder="e.g. Free Handstand" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-vit);">Vitality</span>
-          <input type="text" id="goalVitality" placeholder="e.g. Call 1 friend/week" style="width:170px;" onchange="updateGoalSettings()" />
-        </div>
-        <div class="form-row">
-          <span class="form-label" style="color:var(--stat-int);">Intelligence</span>
-          <input type="text" id="goalIntelligence" placeholder="e.g. Read 1 book/month" style="width:170px;" onchange="updateGoalSettings()" />
+        <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+          <div>
+            <div class="form-label">Training Focus</div>
+            <div class="form-desc">Select any combination (e.g. Calisthenics + Strength for weighted calisthenics)</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem;">
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="mobility" onchange="updateTrainingFocusSettings()"> Mobility &amp; Longevity</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="calisthenics" onchange="updateTrainingFocusSettings()"> Calisthenics</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="strength" onchange="updateTrainingFocusSettings()"> Strength &amp; Hypertrophy</label>
+          </div>
         </div>
       </div>
 
@@ -1419,8 +1522,8 @@
         </div>
         <div class="form-row">
           <div>
-            <div class="form-label">Extra Stamina Cost (Gold)</div>
-            <div class="form-desc">Emergency shop price (up to Max Stamina limit/day)</div>
+            <div class="form-label">Extra Potion Cost (Gold)</div>
+            <div class="form-desc">Emergency shop price for both Stamina &amp; Health potions</div>
           </div>
           <input type="number" id="cfgStaminaCost" min="1" onchange="updateRewardConfig()" />
         </div>
@@ -1457,9 +1560,24 @@
         <div class="form-row">
           <div>
             <div class="form-label">Backup Data</div>
-            <div class="form-desc">Export your save file as JSON</div>
+            <div class="form-desc">Export or import your save file as JSON</div>
           </div>
-          <button class="btn btn-sm" onclick="exportBackup()">⬇️ Export</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="exportBackup()">⬇️ Export</button>
+            <button class="btn btn-sm" onclick="triggerImportBackup()">⬆️ Import</button>
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="handleImportBackup(event)" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Custom Exercises (CSV)</div>
+            <div class="form-desc">Download a spreadsheet template or import rows from Excel/Sheets</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn btn-sm" onclick="exportExerciseCsvTemplate()">📄 Template</button>
+            <button class="btn btn-sm" onclick="triggerImportCsv()">📥 Import CSV</button>
+            <input type="file" id="importCsvInput" accept=".csv,text/csv" style="display:none;" onchange="handleImportCsv(event)" />
+          </div>
         </div>
         <div class="form-row">
           <div>
@@ -1478,13 +1596,13 @@
       <span class="nav-icon">⚔️</span>
       <span>Quests</span>
     </button>
-    <button class="nav-item" onclick="switchView('stats', this)">
-      <span class="nav-icon">📊</span>
-      <span>Stats</span>
-    </button>
     <button class="nav-item" onclick="switchView('inventory', this)">
       <span class="nav-icon">🎒</span>
       <span>Inventory</span>
+    </button>
+    <button class="nav-item" onclick="switchView('stats', this)">
+      <span class="nav-icon">📊</span>
+      <span>Stats</span>
     </button>
     <button class="nav-item" onclick="switchView('settings', this)">
       <span class="nav-icon">⚙️</span>
@@ -1554,50 +1672,50 @@
     }
 
     /* ==========================================================================
-       MASTER EXERCISE & LIFESTYLE DATABASE (Synced with Skill Matrix V3)
+       MASTER EXERCISE & LIFESTYLE DATABASE (Offline Fallback)
        ========================================================================== */
     const EXERCISE_DB = [
       // STRENGTH PRIMARY
       {
         id: "pushups", name: "Push-Ups", family: "Horizontal Push", muscle: "Push", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics", "strength"],
         tiers: ["Wall Push-Ups", "Incline / Knee Push-Ups", "Standard Push-Ups", "Diamond / Archer Push-Ups"]
       },
       {
         id: "pullups", name: "Pull-Ups", family: "Vertical Pull", muscle: "Pull", fatigue: 3,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 5, unitLabel: "reps", staminaCost: 25,
-        equipmentReq: ["pullup_bar"],
+        equipmentReq: ["pullup_bar"], focus: ["calisthenics", "strength"],
         tiers: ["Scapular Pulls", "Band-Assisted / Negative Pull-Ups", "Standard Pull-Ups", "L-Sit / Archer Pull-Ups"]
       },
       {
         id: "squats", name: "Squats", family: "Squat Pattern", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Chair-Assisted Squats", "Bodyweight Squats", "Goblet / Split Squats", "Cossack / Pistol Squats"]
       },
       {
         id: "rows", name: "Inverted Rows", family: "Horizontal Pull", muscle: "Pull", fatigue: 2,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 8, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Doorframe / Towel Rows", "High-Incline Table Rows", "Flat Inverted Rows", "Single-Arm Rows"]
       },
       {
         id: "dips", name: "Dips", family: "Vertical Push", muscle: "Push", fatigue: 3,
         skills: ["Strength", "Endurance", "Vitality"], baseUnit: 6, unitLabel: "reps", staminaCost: 24,
-        equipmentReq: ["rings", "parallettes"],
+        equipmentReq: ["rings", "parallettes"], focus: ["calisthenics", "strength"],
         tiers: ["Bench Dips (Knees Bent)", "Bench Dips (Legs Straight)", "Parallel Bar / Chair Dips", "Ring / Korean Dips"]
       },
       {
         id: "hinges", name: "Hinges / RDLs", family: "Hinge Pattern", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Perception", "Vitality"], baseUnit: 10, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Glute Bridges", "Bodyweight Good Mornings", "Single-Leg RDLs", "Nordic Hamstring Curls"]
       },
       {
         id: "kettlebell_swings", name: "Kettlebell / DB Swings", family: "Hinge Power", muscle: "Legs", fatigue: 2,
         skills: ["Strength", "Endurance", "Agility"], baseUnit: 12, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: ["kettlebell"],
+        equipmentReq: ["kettlebell"], focus: ["strength"],
         tiers: ["Bodyweight Hinge Drill", "Light Two-Hand Swing", "Standard Two-Hand Swing", "Single-Arm Swing"]
       },
 
@@ -1605,25 +1723,25 @@
       {
         id: "running", name: "Running", family: "Locomotion", muscle: "Full Body", fatigue: 2,
         skills: ["Endurance", "Agility", "Vitality"], baseUnit: 1, unitLabel: "km", staminaCost: 25,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Brisk Walk (1.5x dist)", "Walk-Jog Intervals", "Steady Pace Run", "Tempo / Hill Run"]
       },
       {
         id: "planks", name: "Plank / Hollow Hold", family: "Anti-Extension", muscle: "Core", fatigue: 1,
         skills: ["Endurance", "Strength", "Vitality"], baseUnit: 20, unitLabel: "sec", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Dead Bugs / Bird-Dogs", "Incline Plank", "Standard Floor Plank", "Hollow Body Hold"]
       },
       {
         id: "burpees", name: "Burpees", family: "Full Body Conditioning", muscle: "Full Body", fatigue: 3,
         skills: ["Endurance", "Agility", "Vitality"], baseUnit: 6, unitLabel: "reps", staminaCost: 25,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Step-Back Half Burpees", "No-Pushup Burpees", "Standard Burpees", "Chest-to-Floor Tuck Burpees"]
       },
       {
         id: "jack_pushups", name: "Jack Push-Ups", family: "Dynamic Push", muscle: "Push", fatigue: 2,
         skills: ["Endurance", "Agility", "Strength"], baseUnit: 8, unitLabel: "reps", staminaCost: 22,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Incline Plank Jacks", "Floor Plank Jacks", "Jack Push-Ups", "Plyo Clap Jack Push-Ups"]
       },
 
@@ -1631,63 +1749,63 @@
       {
         id: "shadow_boxing", name: "Shadow Boxing", family: "Combat Flow", muscle: "Full Body", fatigue: 1,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 1, unitLabel: "min", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Slow Form & Footwork", "1-2 Jab-Cross Rhythm", "Freestyle Shadow Boxing", "Weighted / High-Tempo Rounds"]
       },
       {
         id: "jump_rope", name: "Jump Rope", family: "Footwork Cardio", muscle: "Full Body", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 1, unitLabel: "min", staminaCost: 20,
-        equipmentReq: ["jump_rope"],
+        equipmentReq: ["jump_rope"], focus: ["calisthenics", "strength"],
         tiers: ["Invisible Rope Toe Taps", "Basic Bounce Singles", "Alternating Boxer Step", "Double-Unders"]
       },
       {
         id: "skater_hops", name: "Skater Hops", family: "Lateral Plyo", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 12, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Lateral Step-Overs", "Low Skater Hops", "Full Lateral Skater Hops", "Single-Leg Stick & Bound"]
       },
       {
         id: "heisman", name: "1-2-3 Heisman", family: "Footwork Rhythm", muscle: "Legs", fatigue: 1,
         skills: ["Agility", "Perception", "Endurance"], baseUnit: 12, unitLabel: "reps", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Marching 1-2-3 Hold", "Light Bounce 1-2-3", "Fast 1-2-3 Heisman", "High-Knee Sprint Heisman"]
       },
       {
         id: "stance_switches", name: "Rapid Stance Switches", family: "Reactive Footwork", muscle: "CNS", fatigue: 1,
         skills: ["Agility", "Perception", "Intelligence"], baseUnit: 15, unitLabel: "reps", staminaCost: 16,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics", "mobility"],
         tiers: ["Step Stance Switches", "Half-Speed Switch Hops", "Rapid Stance Switches", "180° Rotational Switches"]
       },
       {
         id: "touchdowns", name: "Side-to-Side Touchdowns", family: "Level Change", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 12, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Side Step-Squat Reach", "Hop Touchdowns", "Fast Side-to-Side Touchdowns", "Explosive Jump Touchdowns"]
       },
       {
         id: "jack_switches", name: "Jack Jump Switches", family: "Split Plyo", muscle: "Legs", fatigue: 2,
         skills: ["Agility", "Endurance", "Perception"], baseUnit: 14, unitLabel: "reps", staminaCost: 20,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["calisthenics"],
         tiers: ["Low-Impact Step Jacks", "Standard Jumping Jacks", "Jack Jump Switches", "Split-Lunge Switch Jacks"]
       },
 
       // PERCEPTION PRIMARY
       {
         id: "single_leg_balance", name: "Eyes-Closed Single-Leg Balance", family: "Proprioception", muscle: "CNS", fatigue: 1,
-        skills: ["Perception", "Agility", "Intelligence"], baseUnit: 20, unitLabel: "sec", staminaCost: 12,
-        equipmentReq: [],
+        skills: ["Perception", "Agility", "Intelligence"], baseUnit: 20, unitLabel: "sec", staminaCost: 12, perSide: true,
+        equipmentReq: [], focus: ["mobility", "calisthenics", "strength"],
         tiers: ["Eyes-Open Single Leg", "Eyes-Open Head Turns", "Eyes-Closed Single Leg", "Eyes-Closed Cushion / Pad"]
       },
       {
         id: "animal_flow", name: "Animal Flow Transitions", family: "Motor Control", muscle: "CNS", fatigue: 1,
         skills: ["Perception", "Agility", "Intelligence"], baseUnit: 1, unitLabel: "min", staminaCost: 16,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "calisthenics"],
         tiers: ["Static Beast Hold", "Slow Beast Crawl", "Crab-to-Beast Transitions", "Continuous Flow Sequence"]
       },
       {
         id: "turkish_getup", name: "Turkish Get-Up", family: "Spatial Integration", muscle: "Full Body", fatigue: 2,
         skills: ["Perception", "Strength", "Intelligence"], baseUnit: 3, unitLabel: "reps", staminaCost: 18,
-        equipmentReq: [],
+        equipmentReq: [], focus: ["mobility", "strength"],
         tiers: ["Half Get-Up (No Weight)", "Shoe-Balanced Get-Up", "Full Bodyweight Get-Up", "Kettlebell Turkish Get-Up"]
       }
     ];
@@ -1732,23 +1850,31 @@
     ];
 
     /* ==========================================================================
-       APPLICATION STATE & DEFAULT CONFIG
+       APPLICATION STATE, LIVE CSV CACHE & DEFAULT CONFIG
        ========================================================================== */
     const STORAGE_KEY = "questlog_rpg_save_v1";
+    const CACHE_EXERCISES_KEY = "questlog_cached_exercises_v1";
+    const CACHE_SIDEQUESTS_KEY = "questlog_cached_sidequests_v1";
     let selectedInventorySlot = null;
     let pendingStaminaPotionIdx = null;
+    let liveExercisesCache = [];
+    let liveSideQuestsCache = [];
 
     let state = {
       theme: "shadow-system",
       mode: "dark",
       pinHash: null,
       onboarded: false,
+      customExercises: [],
       profile: {
         name: "Adventurer",
         wakeUpTime: "06:00",
+        bedtime: "22:30",
+        dailyDistanceCapKm: 5,
         gender: "other",
         age: 28,
         equipment: ["pullup_bar"],
+        trainingFocus: ["mobility", "calisthenics", "strength"],
         gymMember: false,
         gymDays: [1, 3, 5],
         hobbies: ["reading", "cooking", "fermentation", "crafts", "strategy", "outdoors", "recovery", "workday"],
@@ -1759,14 +1885,24 @@
           Perception: "",
           Vitality: "",
           Intelligence: ""
-        }
+        },
+        goalPhases: {
+          Strength: 1,
+          Endurance: 1,
+          Agility: 1,
+          Perception: 1,
+          Vitality: 1,
+          Intelligence: 1
+        },
+        customGoals: {}
       },
       features: {
         survivalBars: true,
         sideQuests: true,
         potions: true,
         gold: true,
-        lootbox: true
+        lootbox: true,
+        personalGoals: true
       },
       rewardConfig: {
         staminaName: "Cup of Coffee",
@@ -1809,7 +1945,9 @@
         weeklyDaysCompleted: 2,
         lootboxReady: false,
         activeCoupons: [],
-        activeEvent: null
+        activeEvent: null,
+        activityHistory: {},
+        rewardLog: []
       },
       daily: {
         dayKey: getLocalDayKey(),
@@ -1820,8 +1958,37 @@
       }
     };
 
+    function recordActivityDay(dayKey, status) {
+      if (!state.player.activityHistory) state.player.activityHistory = {};
+      state.player.activityHistory[dayKey] = status;
+    }
+
+    function addRewardLog(icon, title, detail) {
+      if (!Array.isArray(state.player.rewardLog)) state.player.rewardLog = [];
+      state.player.rewardLog.unshift({
+        id: `log_${Date.now()}_${Math.random()}`,
+        dayKey: state.daily.dayKey,
+        icon: icon || "📝",
+        title,
+        detail: detail || ""
+      });
+      if (state.player.rewardLog.length > 30) {
+        state.player.rewardLog = state.player.rewardLog.slice(0, 30);
+      }
+    }
+
+    function toggleHistoryLog() {
+      const card = document.getElementById("historyLogCard");
+      const btn = document.getElementById("toggleHistoryBtn");
+      if (!card || !btn) return;
+      const isHidden = card.style.display === "none";
+      card.style.display = isHidden ? "block" : "none";
+      btn.textContent = isHidden ? "Hide" : "Show";
+      if (isHidden) renderHistoryLog();
+    }
+
     /* ==========================================================================
-       STORAGE & UTILITY HELPERS
+       STORAGE, LIVE CSV AUTO-LOADER & UTILITY HELPERS
        ========================================================================== */
     function saveState() {
       try {
@@ -1846,12 +2013,163 @@
     }
 
     function getRankTitle(level) {
-      if (level >= 20) return "Shadow Monarch";
-      if (level >= 15) return "S-Rank Vanguard";
-      if (level >= 10) return "Iron-Willed Master";
-      if (level >= 6) return "Adept Striker";
-      if (level >= 3) return "Rising Challenger";
+      if (level >= 80) return "Shadow Monarch";
+      if (level >= 60) return "S-Rank Vanguard";
+      if (level >= 40) return "Iron-Willed Master";
+      if (level >= 25) return "Adept Striker";
+      if (level >= 10) return "Rising Challenger";
       return "Novice Adventurer";
+    }
+
+    function getMaxStamina() {
+      const lv = Math.max(1, state.player.level || 1);
+      return Math.min(250, 100 + (lv - 1) * 5);
+    }
+
+    function getMaxHp() {
+      const vitLv = Math.max(1, (state.player.skills && state.player.skills.Vitality && state.player.skills.Vitality.level) || 1);
+      return Math.min(250, 100 + (vitLv - 1) * 5);
+    }
+
+    function getRequiredXp(level) {
+      const lv = Math.max(1, level || 1);
+      return Math.round(200 + 25 * Math.pow(lv, 1.45));
+    }
+
+    function getAllExercises() {
+      const base = liveExercisesCache.length > 0 ? liveExercisesCache : EXERCISE_DB;
+      const custom = Array.isArray(state.customExercises) ? state.customExercises : [];
+      const customIds = new Set(custom.map(c => c.id));
+      return [...base.filter(e => !customIds.has(e.id)), ...custom];
+    }
+
+    function getAllSideQuests() {
+      return liveSideQuestsCache.length > 0 ? liveSideQuestsCache : SIDE_QUEST_DB;
+    }
+
+    function findExerciseById(id) {
+      return getAllExercises().find(e => e.id === id);
+    }
+
+    function parseExerciseCsvText(text) {
+      const lines = (text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const out = [];
+      lines.slice(1).forEach(line => {
+        const cols = parseCsvLine(line);
+        if (cols.length < 10) return;
+        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3] = cols;
+        if (!id || !name || !pSkill) return;
+        out.push({
+          id: id.trim(),
+          name: name.trim(),
+          family: family || "Custom",
+          muscle: muscle || "Full Body",
+          fatigue: Math.max(1, Math.min(3, parseInt(fatigue, 10) || 2)),
+          skills: [pSkill || "Strength", sSkill || "Endurance", tSkill || "Vitality"],
+          baseUnit: Math.max(1, parseFloat(baseUnit) || 8),
+          unitLabel: unitLabel || "reps",
+          staminaCost: Math.max(5, parseInt(staminaCost, 10) || 20),
+          equipmentReq: eqReq ? eqReq.split(";").map(s => s.trim()).filter(Boolean) : [],
+          tiers: [t0 || name, t1 || name, t2 || name, t3 || name]
+        });
+      });
+      return out;
+    }
+
+    function parseSideQuestCsvText(text) {
+      const lines = (text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const out = [];
+      lines.slice(1).forEach(line => {
+        const cols = parseCsvLine(line);
+        if (cols.length < 8) return;
+        const [id, name, category, hobby, pSkill, sSkill, tSkill, target, vitalityCost, brewsHealth, unlockReqStr] = cols;
+        if (!id || !name || !pSkill) return;
+        const unlockReq = {};
+        if (unlockReqStr) {
+          unlockReqStr.split(";").forEach(pair => {
+            const [sk, lv] = pair.split(":").map(s => s.trim());
+            if (sk && lv) unlockReq[sk] = parseInt(lv, 10) || 1;
+          });
+        }
+        out.push({
+          id: id.trim(),
+          name: name.trim(),
+          category: category || "Lifestyle",
+          hobby: hobby || "",
+          skills: [pSkill || "Vitality", sSkill || "Intelligence", tSkill || "Perception"],
+          target: target || "15 mins",
+          vitalityCost: parseInt(vitalityCost, 10) || 0,
+          brewsHealth: String(brewsHealth).toLowerCase() === "true",
+          unlockReq: Object.keys(unlockReq).length > 0 ? unlockReq : undefined
+        });
+      });
+      return out;
+    }
+
+    function loadCachedDatabases() {
+      try {
+        const exRaw = localStorage.getItem(CACHE_EXERCISES_KEY);
+        if (exRaw) {
+          const parsed = JSON.parse(exRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) liveExercisesCache = parsed;
+        }
+      } catch (e) { console.warn("Exercise cache load skipped:", e); }
+
+      try {
+        const sqRaw = localStorage.getItem(CACHE_SIDEQUESTS_KEY);
+        if (sqRaw) {
+          const parsed = JSON.parse(sqRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) liveSideQuestsCache = parsed;
+        }
+      } catch (e) { console.warn("Side quest cache load skipped:", e); }
+    }
+
+    async function syncLiveCsvDatabases() {
+      if (typeof fetch !== "function" || location.protocol === "file:") return;
+      let updated = false;
+
+      try {
+        const res = await fetch("./questlog_exercises_master.csv", { cache: "no-cache" });
+        if (res.ok) {
+          const parsed = parseExerciseCsvText(await res.text());
+          if (parsed.length > 0) {
+            liveExercisesCache = parsed;
+            localStorage.setItem(CACHE_EXERCISES_KEY, JSON.stringify(parsed));
+            updated = true;
+          }
+        }
+      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+
+      try {
+        const res = await fetch("./questlog_side_quests_master.csv", { cache: "no-cache" });
+        if (res.ok) {
+          const parsed = parseSideQuestCsvText(await res.text());
+          if (parsed.length > 0) {
+            liveSideQuestsCache = parsed;
+            localStorage.setItem(CACHE_SIDEQUESTS_KEY, JSON.stringify(parsed));
+            updated = true;
+          }
+        }
+      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+
+      if (updated) {
+        renderAll();
+      }
+    }
+
+    const EQUIPMENT_LABELS = {
+      pullup_bar: "Pull-Up Bar",
+      rings: "Rings",
+      parallettes: "Parallettes",
+      jump_rope: "Jump Rope",
+      kettlebell: "Kettlebell / DB"
+    };
+
+    function formatEquipmentLabel(reqArr) {
+      if (!Array.isArray(reqArr) || reqArr.length === 0) return "";
+      return reqArr.map(k => EQUIPMENT_LABELS[k] || k).join(" / ");
     }
 
     /* ==========================================================================
@@ -1879,34 +2197,80 @@
       const now = new Date();
       const [wakeH, wakeM] = (state.profile.wakeUpTime || "06:00").split(":").map(Number);
       const wakeMinutes = wakeH * 60 + wakeM;
+      const [bedH, bedM] = (state.profile.bedtime || "22:30").split(":").map(Number);
+      let bedMinutes = bedH * 60 + bedM;
+      if (bedMinutes <= wakeMinutes) bedMinutes += 24 * 60;
       const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      const startVit = state.player.vitalityBase ?? 100;
+      const maxHp = getMaxHp();
+      const startPct = Math.min(100, Math.max(0, state.player.vitalityBase ?? 100));
+      const startHp = Math.round((startPct / 100) * maxHp);
+      const targetBedHp = Math.round(0.25 * maxHp);
+      const adj = state.player.vitalityAdjustment || 0;
 
-      // If the user checked in today, anchor passive decay from the moment they logged their mood
+      // If the user checked in today, anchor passive decay from the moment they logged their mood toward ~25% at bedtime
       if (state.player.moodCheckedInDayKey === state.daily.dayKey && typeof state.player.moodCheckedInMinutes === "number") {
         const anchorMinutes = Math.max(wakeMinutes, state.player.moodCheckedInMinutes);
         if (nowMinutes <= anchorMinutes) {
-          return Math.min(100, Math.max(0, startVit + (state.player.vitalityAdjustment || 0)));
+          return Math.min(maxHp, Math.max(0, startHp + adj));
         }
-        const remainingWakingMinutes = Math.max(60, 24 * 60 - anchorMinutes);
-        const elapsedSinceCheckIn = nowMinutes - anchorMinutes;
-        const maxPassiveDecay = Math.round(startVit * 0.5);
+        const remainingWakingMinutes = Math.max(60, bedMinutes - anchorMinutes);
+        const elapsedSinceCheckIn = Math.min(remainingWakingMinutes, nowMinutes - anchorMinutes);
+        const maxPassiveDecay = Math.max(0, startHp - targetBedHp);
         const passiveLoss = Math.round((elapsedSinceCheckIn / remainingWakingMinutes) * maxPassiveDecay);
-        const rawVit = startVit - passiveLoss + (state.player.vitalityAdjustment || 0);
-        return Math.min(100, Math.max(0, rawVit));
+        const rawHp = startHp - passiveLoss + adj;
+        return Math.min(maxHp, Math.max(0, rawHp));
       }
 
       if (nowMinutes <= wakeMinutes) {
-        return Math.min(100, Math.max(0, startVit + (state.player.vitalityAdjustment || 0)));
+        return Math.min(maxHp, Math.max(0, startHp + adj));
       }
 
-      const totalWakingMinutes = Math.max(60, 24 * 60 - wakeMinutes);
-      const elapsedWakingMinutes = nowMinutes - wakeMinutes;
-      const maxPassiveDecay = Math.round(startVit * 0.75);
+      const totalWakingMinutes = Math.max(60, bedMinutes - wakeMinutes);
+      const elapsedWakingMinutes = Math.min(totalWakingMinutes, nowMinutes - wakeMinutes);
+      const maxPassiveDecay = Math.max(0, startHp - targetBedHp);
       const passiveLoss = Math.round((elapsedWakingMinutes / totalWakingMinutes) * maxPassiveDecay);
 
-      const rawVit = startVit - passiveLoss + (state.player.vitalityAdjustment || 0);
-      return Math.min(100, Math.max(0, rawVit));
+      const rawHp = startHp - passiveLoss + adj;
+      return Math.min(maxHp, Math.max(0, rawHp));
+    }
+
+    function computeScaledTarget(ex, skillLv, hasDebuff = false) {
+      const lv = Math.max(1, Math.min(100, skillLv || 1));
+      if (ex.id === "running") {
+        const cap = Math.max(1, Number(state.profile.dailyDistanceCapKm) || 5);
+        let dist;
+        if (lv < 10) {
+          // Gentle habit ramp: 0.8 km to ~1.5 km (walk/jog feel)
+          dist = 0.8 + ((lv - 1) / 9) * 0.7;
+        } else if (lv <= 30) {
+          // Nudge into steady 1.5 - 3.0 km runs
+          dist = 1.5 + ((lv - 10) / 20) * 1.5;
+        } else {
+          // Gradually build toward user's personal daily cap
+          dist = 3.0 + ((lv - 30) / 70) * Math.max(0, cap - 3.0);
+        }
+        dist = Math.min(cap, dist);
+        if (hasDebuff) dist *= 0.6;
+        return Math.max(0.5, Math.round(dist * 10) / 10);
+      }
+
+      // Soft diminishing-returns curve for 100 levels (prevents absurd rep counts)
+      let target = Math.max(1, Math.round(ex.baseUnit * (1 + Math.sqrt(lv - 1) * 0.45)));
+      if (ex.unitLabel === "reps") {
+        target = Math.min(target, ex.baseUnit * 4);
+      } else if (ex.unitLabel === "sec") {
+        target = Math.min(target, 180);
+      } else if (ex.unitLabel === "min") {
+        target = Math.min(target, 15);
+      }
+      if (hasDebuff) target = Math.max(1, Math.round(target * 0.6));
+      return target;
+    }
+
+    function logGoingToBed() {
+      state.player.goodSleepQueued = true;
+      saveState();
+      showToast("🌙 Good night! Rest well — tomorrow starts fresh.");
     }
 
     function updateCountdownGauge() {
@@ -1946,20 +2310,13 @@
       }
 
       if (state.features.survivalBars) {
+        const maxHp = getMaxHp();
         state.player.vitality = computeCurrentVitality();
         const vitBar = document.getElementById("hudVitalityBar");
         const vitVal = document.getElementById("hudVitalityVal");
         if (vitBar && vitVal) {
-          vitBar.style.width = `${state.player.vitality}%`;
+          vitBar.style.width = `${Math.min(100, Math.round((state.player.vitality / maxHp) * 100))}%`;
           vitVal.textContent = state.player.vitality;
-        }
-      }
-
-      if (getLocalDayKey(now) !== state.daily.dayKey) {
-        checkDailyReset();
-        renderAll();
-        if (state.features.survivalBars && state.player.moodCheckedInDayKey !== state.daily.dayKey) {
-          openMoodModal();
         }
       }
     }
@@ -1968,6 +2325,7 @@
        INITIALIZATION & PERSISTENCE
        ========================================================================== */
     function init() {
+      loadCachedDatabases();
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
@@ -1993,6 +2351,7 @@
       setInterval(updateCountdownGauge, 15000);
 
       renderAll();
+      syncLiveCsvDatabases();
 
       if (!state.onboarded) {
         openProfileModal(true);
@@ -2011,18 +2370,20 @@
       document.getElementById("moodModal").classList.remove("active");
     }
 
-    function submitMoodCheckIn(baseVit, emoji) {
+    function submitMoodCheckIn(baseVitPct, emoji) {
       const now = new Date();
-      state.player.vitalityBase = baseVit;
+      const maxHp = getMaxHp();
+      const startHp = Math.round((baseVitPct / 100) * maxHp);
+      state.player.vitalityBase = baseVitPct;
       state.player.moodEmoji = emoji;
       state.player.moodCheckedInDayKey = state.daily.dayKey;
       state.player.moodCheckedInMinutes = now.getHours() * 60 + now.getMinutes();
       state.player.vitalityAdjustment = 0;
-      state.player.vitality = baseVit;
+      state.player.vitality = startHp;
       saveState();
       renderAll();
 
-      if (baseVit <= 40) {
+      if (baseVitPct <= 40) {
         const promptBox = document.getElementById("moodDebuffPrompt");
         const periodBtn = document.getElementById("moodBtnPeriodDebuff");
         if (periodBtn) {
@@ -2035,7 +2396,7 @@
       }
 
       closeMoodModal();
-      showToast(`${emoji} Mood logged! Starting Health (HP) set to ${baseVit}.`);
+      showToast(`${emoji} Mood logged! Starting Health (HP) set to ${baseVitPct}% (${startHp}/${maxHp}).`);
     }
 
     function applyDebuffFromMood(type, days) {
@@ -2063,7 +2424,7 @@
           state.player.activeDebuff = null;
         }
 
-        state.player.stamina = 100;
+        state.player.stamina = getMaxStamina();
         state.player.vitalityBase = 100;
         state.player.vitalityAdjustment = 0;
         state.player.moodCheckedInDayKey = null;
@@ -2090,7 +2451,7 @@
       if (state.player.activeDebuff && state.player.activeDebuff.expiresDayKey <= nextKey) {
         state.player.activeDebuff = null;
       }
-      state.player.stamina = 100;
+      state.player.stamina = getMaxStamina();
       state.player.vitalityBase = 100;
       state.player.vitalityAdjustment = 0;
       state.player.moodCheckedInDayKey = null;
@@ -2117,6 +2478,8 @@
     function openProfileModal(isFirstRun = false) {
       document.getElementById("obName").value = state.profile.name || "";
       document.getElementById("obWakeTime").value = state.profile.wakeUpTime || "06:00";
+      document.getElementById("obBedtime").value = state.profile.bedtime || "22:30";
+      document.getElementById("obDistanceCap").value = state.profile.dailyDistanceCapKm || 5;
       document.getElementById("obGender").value = state.profile.gender || "other";
       document.getElementById("obAge").value = state.profile.age || 28;
 
@@ -2126,6 +2489,13 @@
       document.getElementById("obEqParallettes").checked = eq.includes("parallettes");
       document.getElementById("obEqJumpRope").checked = eq.includes("jump_rope");
       document.getElementById("obEqKettlebell").checked = eq.includes("kettlebell");
+
+      const focus = Array.isArray(state.profile.trainingFocus) && state.profile.trainingFocus.length > 0
+        ? state.profile.trainingFocus
+        : ["mobility", "calisthenics", "strength"];
+      document.querySelectorAll(".ob-focus").forEach(cb => {
+        cb.checked = focus.includes(cb.value);
+      });
 
       document.getElementById("obGymMember").checked = !!state.profile.gymMember;
       document.getElementById("obGymDaysWrap").style.display = state.profile.gymMember ? "flex" : "none";
@@ -2156,27 +2526,41 @@
       const plankSec = Math.max(5, parseInt(document.getElementById("obPlankSec").value, 10) || 15);
       const balanceSec = Math.max(1, parseInt(document.getElementById("obBalanceSec").value, 10) || 5);
       const agilityChoice = parseInt(document.getElementById("obAgilityLevel").value, 10) || 1;
+      const intFocus = (document.getElementById("obIntFocus") && document.getElementById("obIntFocus").value) || "reading";
+      const intFreq = parseInt((document.getElementById("obIntFreq") && document.getElementById("obIntFreq").value) || "1", 10) || 0;
 
       let pushTier = 2;
       if (pushType === "wall") pushTier = 0;
       else if (pushType === "knee") pushTier = 1;
       else if (pushType === "advanced") pushTier = 3;
 
-      const pushScore = pushType === "wall" ? 1 : pushType === "knee" ? 1.5 : Math.min(6, Math.ceil(pushReps / 10));
-      const pullScore = pullLevel + 1;
-      const squatScore = Math.min(6, Math.ceil(squatReps / 15));
+      const pushMult = pushType === "wall" ? 0.4 : pushType === "knee" ? 0.7 : pushType === "standard" ? 1.0 : 1.5;
+      const pushScore = Math.min(75, Math.round(pushReps * pushMult * 0.9));
+      const pullScore = [4, 15, 32, 58][pullLevel] || 4;
+      const squatScore = Math.min(75, Math.round(squatReps * 0.75));
 
-      const estStrength = Math.max(1, Math.min(6, Math.round((pushScore + pullScore + squatScore) / 3)));
-      const estEndurance = Math.max(1, Math.min(6, Math.round((Math.ceil(plankSec / 30) + squatScore) / 2)));
-      const estAgility = Math.max(1, Math.min(6, agilityChoice));
-      const estPerception = Math.max(1, Math.min(6, Math.ceil(balanceSec / 12)));
-      const estVitality = Math.max(1, Math.round((estEndurance + estStrength) / 2));
-      const estIntelligence = 1;
+      const estStrength = Math.max(1, Math.min(100, Math.round((pushScore + pullScore + squatScore) / 3)));
+      const plankScore = Math.min(80, Math.round(plankSec / 3.5));
+      const estEndurance = Math.max(1, Math.min(100, Math.round((plankScore + squatScore) / 2)));
+      const estAgility = [5, 18, 38, 60][agilityChoice - 1] || 10;
+      const estPerception = Math.max(1, Math.min(100, Math.round(balanceSec / 2.5)));
+      const estVitality = Math.max(1, Math.min(100, Math.round((estEndurance + estStrength) / 2)));
+      const estIntelligence = [3, 12, 28, 48][intFreq] || 3;
 
-      const charLevel = Math.max(1, Math.round((estStrength + estEndurance + estAgility + estPerception) / 4));
+      const charLevel = Math.max(1, Math.min(100, Math.round((estStrength + estEndurance + estAgility + estPerception) / 4)));
+
+      const suggestedGoals = {
+        Strength: pullLevel === 0 ? "First Strict Pull-Up" : pullLevel === 1 ? "First Strict Pull-Up" : pullLevel === 2 ? "8–10 Strict Pull-Ups" : "Bar Muscle-Up",
+        Endurance: plankSec < 30 ? "60s Solid Floor Plank" : plankSec < 60 ? "2-Minute Floor Plank" : plankSec < 120 ? "5km Non-Stop Run" : "10km Trail / Road Run",
+        Agility: agilityChoice <= 1 ? "Deep Squat & Mobility Flow" : agilityChoice === 2 ? "Crisp Shadow Boxing Flow" : "20 Consecutive Double-Unders",
+        Perception: balanceSec < 15 ? "30s Eyes-Open 1-Leg Balance" : balanceSec < 35 ? "60s Eyes-Closed Balance" : "Free-Standing Handstand",
+        Vitality: "Consistent Sleep Schedule",
+        Intelligence: intFocus === "writing" ? "Creative Writing Habit" : intFocus === "coding" ? "Ship a Small Coding Project" : intFocus === "research" ? "Deep Research Synthesis" : "Read 1 Book / Month"
+      };
 
       return {
         charLevel,
+        suggestedGoals,
         skills: {
           Strength: estStrength,
           Endurance: estEndurance,
@@ -2211,7 +2595,7 @@
         <div style="font-weight: 700; color: var(--accent-primary); margin-bottom: 4px;">
           Estimated Starting Rank: LV. ${res.charLevel} (${getRankTitle(res.charLevel)})
         </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; color: var(--text-secondary);">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; color: var(--text-secondary); margin-bottom: 6px;">
           <span>STR: <strong>Lv.${res.skills.Strength}</strong></span>
           <span>END: <strong>Lv.${res.skills.Endurance}</strong></span>
           <span>AGI: <strong>Lv.${res.skills.Agility}</strong></span>
@@ -2219,12 +2603,17 @@
           <span>VIT: <strong>Lv.${res.skills.Vitality}</strong></span>
           <span>INT: <strong>Lv.${res.skills.Intelligence}</strong></span>
         </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 5px;">
+          Suggested goals: <strong>${res.suggestedGoals.Strength}</strong> • <strong>${res.suggestedGoals.Endurance}</strong> • <strong>${res.suggestedGoals.Intelligence}</strong>
+        </div>
       `;
     }
 
     function applyCalibration() {
       const nameVal = document.getElementById("obName").value.trim() || "Adventurer";
       const wakeVal = document.getElementById("obWakeTime").value || "06:00";
+      const bedVal = document.getElementById("obBedtime").value || "22:30";
+      const distCapVal = Math.max(1, Math.min(42, parseFloat(document.getElementById("obDistanceCap").value) || 5));
       const genderVal = document.getElementById("obGender").value || "other";
       const ageVal = Math.max(13, Math.min(120, parseInt(document.getElementById("obAge").value, 10) || 28));
       const res = computeCalibrationResults();
@@ -2239,18 +2628,30 @@
       const gymMember = document.getElementById("obGymMember").checked;
       const gymDays = Array.from(document.querySelectorAll(".ob-gym-day:checked")).map(cb => parseInt(cb.value, 10));
       const hobbies = Array.from(document.querySelectorAll(".ob-hobby:checked")).map(cb => cb.value);
+      const trainingFocus = Array.from(document.querySelectorAll(".ob-focus:checked")).map(cb => cb.value);
 
       state.profile.name = nameVal;
       state.profile.wakeUpTime = wakeVal;
+      state.profile.bedtime = bedVal;
+      state.profile.dailyDistanceCapKm = distCapVal;
       state.profile.gender = genderVal;
       state.profile.age = ageVal;
       state.profile.equipment = equipment;
+      state.profile.trainingFocus = trainingFocus.length > 0 ? trainingFocus : ["mobility", "calisthenics", "strength"];
       state.profile.gymMember = gymMember;
       state.profile.gymDays = gymDays;
       state.profile.hobbies = hobbies.length > 0 ? hobbies : ["reading", "cooking", "recovery"];
       state.onboarded = true;
 
+      if (!state.profile.goals) state.profile.goals = {};
+      Object.entries(res.suggestedGoals).forEach(([skill, suggested]) => {
+        if (!state.profile.goals[skill]) {
+          state.profile.goals[skill] = suggested;
+        }
+      });
+
       state.player.level = res.charLevel;
+      state.player.stamina = getMaxStamina();
       Object.entries(res.skills).forEach(([skillName, lv]) => {
         state.player.skills[skillName].level = lv;
         state.player.skills[skillName].xp = 0;
@@ -2276,6 +2677,20 @@
       if (!ex.equipmentReq || ex.equipmentReq.length === 0) return true;
       const owned = state.profile.equipment || [];
       return ex.equipmentReq.some(req => owned.includes(req));
+    }
+
+    function exerciseMatchesFocus(ex) {
+      const selected = state.profile.trainingFocus;
+      if (!Array.isArray(selected) || selected.length === 0) return true;
+      if (!Array.isArray(ex.focus) || ex.focus.length === 0) return true;
+      return ex.focus.some(f => selected.includes(f));
+    }
+
+    function updateTrainingFocusSettings() {
+      const selected = Array.from(document.querySelectorAll(".cfg-focus:checked")).map(cb => cb.value);
+      state.profile.trainingFocus = selected.length > 0 ? selected : ["mobility", "calisthenics", "strength"];
+      saveState();
+      showToast("🎯 Training focus updated! Reroll or generate next day to apply.");
     }
 
     function applyDebuff(type, days) {
@@ -2325,16 +2740,179 @@
     }
 
     function updateGoalSettings() {
-      state.profile.goals = {
-        Strength: document.getElementById("goalStrength").value.trim(),
-        Endurance: document.getElementById("goalEndurance").value.trim(),
-        Agility: document.getElementById("goalAgility").value.trim(),
-        Perception: document.getElementById("goalPerception").value.trim(),
-        Vitality: document.getElementById("goalVitality").value.trim(),
-        Intelligence: document.getElementById("goalIntelligence").value.trim()
-      };
+      // Handled dynamically by phased goal dropdowns and custom goal modal
       saveState();
-      showToast("🌟 Personal goals saved for Hidden Quests!");
+      renderSettings();
+    }
+
+    const GOAL_TEMPLATES = {
+      Strength: [
+        { name: "First Strict Pull-Up", phases: ["Dead-Hang & Scapular Pulls", "Negative / Banded Pull-Ups", "Partial ROM Pull-Ups", "First Strict Pull-Up"] },
+        { name: "8–10 Strict Pull-Ups", phases: ["3–4 Clean Pull-Ups", "5–6 Controlled Pull-Ups", "7–8 Volume Sets", "10 Strict Pull-Ups"] },
+        { name: "Bar Muscle-Up", phases: ["High Pull-Ups & Straight-Bar Dips", "Explosive Chest-to-Bar", "Transition Drills / Banded", "Strict Bar Muscle-Up"] },
+        { name: "Pistol Squat", phases: ["Deep Assisted Squat & Ankle Mobility", "Box / Chair Pistol Squats", "Eccentric (Negative) Pistols", "Unassisted Pistol Squat"] }
+      ],
+      Endurance: [
+        { name: "2-Minute Floor Plank", phases: ["30s Hollow / Incline Plank", "60s Clean Floor Plank", "90s Solid Plank", "2-Minute Floor Plank"] },
+        { name: "5km Non-Stop Run", phases: ["20-Min Walk / Jog Intervals", "2km Continuous Jog", "3.5km Steady Run", "5km Non-Stop Run"] },
+        { name: "10km Trail / Road Run", phases: ["Consistent 3–4km Runs", "6km Easy Pace", "8km Long Run", "10km Complete"] },
+        { name: "100 Burpees Conditioning", phases: ["20 Half-Burpees", "40 Standard Burpees", "70 Paced Burpees", "100 Burpees Under 15 Min"] }
+      ],
+      Agility: [
+        { name: "Deep Squat & Mobility Flow", phases: ["Hip & Ankle Openers", "Assisted Deep Squat", "Deep Squat Hold Practice", "Full Mobility Flow"] },
+        { name: "Crisp Shadow Boxing Flow", phases: ["Stance & 1-2 Footwork", "Combo Rounds", "Head Movement & Angles", "High-Tempo Flow"] },
+        { name: "20 Consecutive Double-Unders", phases: ["Invisible / Single Bounce", "High Power Singles", "Single-Single-Double Rhythm", "20 Consecutive Double-Unders"] }
+      ],
+      Perception: [
+        { name: "30s Eyes-Open Balance", phases: ["10s Eyes-Open (Each Side)", "20s Eyes-Open", "Head-Turns Balance", "30s Solid Hold"] },
+        { name: "60s Eyes-Closed Balance", phases: ["30s Eyes-Open", "30s Head-Turns", "30s Eyes-Closed", "60s Eyes-Closed (Each Side)"] },
+        { name: "Free-Standing Handstand", phases: ["Pike Hold & Wrist Prep", "Chest-to-Wall Hold", "Heel Pulls / Kick-Up Balance", "Free-Standing Handstand"] }
+      ],
+      Vitality: [
+        { name: "Consistent Sleep Schedule", phases: ["Wind-Down 3 Days/Wk", "Screen-Free Before Bed", "5 Days/Wk On-Time Bedtime", "Effortless Circadian Rhythm"] },
+        { name: "Social Connection Habit", phases: ["Text 1 Friend/Family Weekly", "Voice Call Every 2 Weeks", "Weekly Catch-Up Call / Coffee", "Strong Check-In Rhythm"] },
+        { name: "Daily 2L Hydration", phases: ["Morning Glass of Water", "1.5L Daily Tracking", "2L + 1 Whole-Food Meal", "Effortless Daily Habit"] }
+      ],
+      Intelligence: [
+        { name: "Read 1 Book / Month", phases: ["Reading Before Bed", "Consistent Daily Pages", "Finish 1st Full Book", "1 Book/Month Habit"] },
+        { name: "Learn a New Language", phases: ["Daily Flashcards", "Basic Phrases & Listening", "Short Writing/Speaking", "Simple Real Conversation"] },
+        { name: "Master a Craft / Coding / Study", phases: ["Setup & Fundamentals", "Focused Practice Drills", "Complete 1 Small Project", "Consistent Creative Practice"] }
+      ]
+    };
+
+    let activeCustomGoalSkill = null;
+
+    function handleGoalDropdownChange(skill, value) {
+      if (value === "__custom__") {
+        openCustomGoalModal(skill);
+        return;
+      }
+      if (!state.profile.goals) state.profile.goals = {};
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      state.profile.goals[skill] = value === "__none__" ? "" : value;
+      if (value !== "__none__") {
+        state.profile.goalPhases[skill] = 1;
+      }
+      saveState();
+      renderSettings();
+    }
+
+    function openCustomGoalModal(skill) {
+      activeCustomGoalSkill = skill;
+      const existing = (state.profile.customGoals && state.profile.customGoals[skill]) || { title: "", phases: ["", "", "", ""] };
+      document.getElementById("customGoalModalTitle").textContent = `🎯 Custom ${skill} Goal`;
+      document.getElementById("cgTitle").value = existing.title || "";
+      document.getElementById("cgP1").value = existing.phases[0] || "";
+      document.getElementById("cgP2").value = existing.phases[1] || "";
+      document.getElementById("cgP3").value = existing.phases[2] || "";
+      document.getElementById("cgP4").value = existing.phases[3] || "";
+      document.getElementById("customGoalModal").classList.add("active");
+    }
+
+    function closeCustomGoalModal() {
+      activeCustomGoalSkill = null;
+      document.getElementById("customGoalModal").classList.remove("active");
+      renderSettings();
+    }
+
+    function saveCustomGoal() {
+      const skill = activeCustomGoalSkill;
+      if (!skill) return;
+      const title = document.getElementById("cgTitle").value.trim() || `Custom ${skill} Goal`;
+      const phases = [
+        document.getElementById("cgP1").value.trim() || "Phase 1",
+        document.getElementById("cgP2").value.trim() || "Phase 2",
+        document.getElementById("cgP3").value.trim() || "Phase 3",
+        document.getElementById("cgP4").value.trim() || "Phase 4"
+      ];
+      if (!state.profile.customGoals) state.profile.customGoals = {};
+      if (!state.profile.goals) state.profile.goals = {};
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      state.profile.customGoals[skill] = { title, phases };
+      state.profile.goals[skill] = title;
+      state.profile.goalPhases[skill] = 1;
+      saveState();
+      closeCustomGoalModal();
+      showToast(`🎯 Saved custom 4-phase goal for ${skill}!`);
+    }
+
+    function changeGoalPhase(skill, delta) {
+      if (!state.profile.goalPhases) state.profile.goalPhases = {};
+      const cur = Math.max(1, Math.min(4, state.profile.goalPhases[skill] || 1));
+      const next = Math.max(1, Math.min(4, cur + delta));
+      if (next === cur) return;
+      state.profile.goalPhases[skill] = next;
+      saveState();
+      renderSettings();
+      showToast(`📈 ${skill} set to Phase ${next} / 4`);
+    }
+
+    function renderPersonalGoalsSettings() {
+      const container = document.getElementById("personalGoalsContainer");
+      const toggle = document.getElementById("togglePersonalGoals");
+      const enabled = state.features.personalGoals !== false;
+      if (toggle) toggle.checked = enabled;
+      if (!container) return;
+
+      container.style.display = enabled ? "block" : "none";
+      if (!enabled) return;
+
+      const skills = [
+        { key: "Strength", color: "var(--stat-str)" },
+        { key: "Endurance", color: "var(--stat-end)" },
+        { key: "Agility", color: "var(--stat-agi)" },
+        { key: "Perception", color: "var(--stat-per)" },
+        { key: "Vitality", color: "var(--stat-vit)" },
+        { key: "Intelligence", color: "var(--stat-int)" }
+      ];
+
+      container.innerHTML = skills.map(({ key, color }) => {
+        const curGoal = (state.profile.goals && state.profile.goals[key]) || "";
+        const curPhase = Math.max(1, Math.min(4, (state.profile.goalPhases && state.profile.goalPhases[key]) || 1));
+        const templates = GOAL_TEMPLATES[key] || [];
+        const customObj = state.profile.customGoals && state.profile.customGoals[key];
+        const isCustomActive = customObj && curGoal === customObj.title;
+
+        let activePhaseLabel = "";
+        if (curGoal) {
+          if (isCustomActive) {
+            activePhaseLabel = customObj.phases[curPhase - 1] || `Phase ${curPhase}`;
+          } else {
+            const tmpl = templates.find(t => t.name === curGoal);
+            activePhaseLabel = tmpl ? tmpl.phases[curPhase - 1] : `Phase ${curPhase}`;
+          }
+        }
+
+        const optionsHtml = [
+          `<option value="__none__" ${!curGoal ? "selected" : ""}>None</option>`,
+          ...templates.map(t => `<option value="${t.name.replace(/"/g, "&quot;")}" ${curGoal === t.name ? "selected" : ""}>${t.name}</option>`),
+          isCustomActive ? `<option value="${customObj.title.replace(/"/g, "&quot;")}" selected>★ ${customObj.title}</option>` : "",
+          `<option value="__custom__">Custom...</option>`
+        ].join("");
+
+        return `
+          <div class="form-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="form-label" style="color:${color};">${key}</span>
+              <select style="max-width:210px; flex:1;" onchange="handleGoalDropdownChange('${key}', this.value)">
+                ${optionsHtml}
+              </select>
+            </div>
+            ${curGoal ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.74rem; background:var(--bg-surface-alt); padding:6px 8px; border-radius:var(--radius-btn);">
+                <div style="min-width:0;">
+                  <strong style="color:${color};">Phase ${curPhase}/4:</strong>
+                  <span style="color:var(--text-secondary);">${activePhaseLabel}</span>
+                </div>
+                <div style="display:flex; gap:4px; flex-shrink:0;">
+                  <button class="btn btn-sm" ${curPhase <= 1 ? "disabled" : ""} onclick="changeGoalPhase('${key}', -1)">◀ Prev</button>
+                  <button class="btn btn-sm" ${curPhase >= 4 ? "disabled" : ""} onclick="changeGoalPhase('${key}', 1)">Next ▶</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     /* ==========================================================================
@@ -2347,8 +2925,11 @@
       const hasDebuff = !!state.player.activeDebuff;
 
       coreAttributes.forEach(attr => {
-        const pool = EXERCISE_DB.filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex));
-        const fallbackPool = pool.length > 0 ? pool : EXERCISE_DB.filter(ex => ex.skills[0] === attr);
+        const focusPool = getAllExercises().filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex) && exerciseMatchesFocus(ex));
+        const pool = focusPool.length > 0
+          ? focusPool
+          : getAllExercises().filter(ex => ex.skills[0] === attr && exerciseAllowedByEquipment(ex));
+        const fallbackPool = pool.length > 0 ? pool : getAllExercises().filter(ex => ex.skills[0] === attr);
 
         let healthyPool = fallbackPool.filter(ex => {
           const cooldownDay = state.player.muscleCooldowns[ex.muscle];
@@ -2370,8 +2951,7 @@
         if (hasDebuff && tierIdx > 0) tierIdx = Math.max(0, tierIdx - 1);
 
         const skillLv = state.player.skills[attr].level;
-        let target = Math.max(1, Math.round(skillLv * chosen.baseUnit));
-        if (hasDebuff) target = Math.max(1, Math.round(target * 0.6));
+        const target = computeScaledTarget(chosen, skillLv, hasDebuff);
 
         quests.push({
           uid: attr + "_" + chosen.id,
@@ -2393,15 +2973,17 @@
     function rerollCoreQuest(index) {
       const current = state.daily.coreQuests[index];
       const attr = current.primaryAttr;
-      const candidates = EXERCISE_DB.filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex));
+      const focusCandidates = getAllExercises().filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex) && exerciseMatchesFocus(ex));
+      const candidates = focusCandidates.length > 0
+        ? focusCandidates
+        : getAllExercises().filter(ex => ex.skills[0] === attr && ex.id !== current.exerciseId && exerciseAllowedByEquipment(ex));
       if (candidates.length === 0) return;
 
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
       let tierIdx = state.player.exerciseTiers[chosen.id] ?? 2;
       if (state.player.activeDebuff && tierIdx > 0) tierIdx = Math.max(0, tierIdx - 1);
       const skillLv = state.player.skills[attr].level;
-      let target = Math.max(1, Math.round(skillLv * chosen.baseUnit));
-      if (state.player.activeDebuff) target = Math.max(1, Math.round(target * 0.6));
+      const target = computeScaledTarget(chosen, skillLv, !!state.player.activeDebuff);
 
       state.daily.coreQuests[index] = {
         uid: attr + "_" + chosen.id,
@@ -2427,7 +3009,7 @@
       }
       q.tierIdx -= 1;
       state.player.exerciseTiers[q.exerciseId] = q.tierIdx;
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
+      const ex = findExerciseById(q.exerciseId);
       saveState();
       renderAll();
       showToast(`⬇️ Stepped down to ${ex.tiers[q.tierIdx]}`);
@@ -2435,7 +3017,7 @@
 
     function stepUpTier(index) {
       const q = state.daily.coreQuests[index];
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
+      const ex = findExerciseById(q.exerciseId);
       if (q.tierIdx >= ex.tiers.length - 1) {
         showToast("Already at maximum Tier 3+!");
         return;
@@ -2453,7 +3035,7 @@
       const slotsNeeded = Math.max(0, 3 - completedExisting.length);
 
       const userHobbies = state.profile.hobbies || [];
-      const eligible = SIDE_QUEST_DB.filter(sq => {
+      const eligible = getAllSideQuests().filter(sq => {
         if (completedIds.has(sq.id)) return false;
         if (sq.unlockReq) {
           return Object.entries(sq.unlockReq).every(([skill, reqLv]) => state.player.skills[skill].level >= reqLv);
@@ -2466,7 +3048,7 @@
 
       const pool = eligible.length >= slotsNeeded
         ? eligible
-        : SIDE_QUEST_DB.filter(sq => !completedIds.has(sq.id) && !sq.unlockReq);
+        : getAllSideQuests().filter(sq => !completedIds.has(sq.id) && !sq.unlockReq);
 
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const newOnes = shuffled.slice(0, slotsNeeded).map(sq => ({
@@ -2483,354 +3065,397 @@
     }
 
     /* ==========================================================================
-       PROGRESS, XP MATH, ROLLBACK RESET & REWARD PAYOUTS
+       QUEST PROGRESS, XP, GOLD, POTIONS & REWARD HELPERS
        ========================================================================== */
-    function addQuestProgress(index, amount) {
+    function awardSkillXp(skillName, amount) {
+      const sk = state.player.skills[skillName];
+      if (!sk || amount <= 0) return;
+      sk.xp += amount;
+      while (sk.xp >= sk.level * 250) {
+        sk.xp -= sk.level * 250;
+        sk.level += 1;
+        showToast(`⬆️ ${skillName} leveled up to Lv. ${sk.level}!`);
+      }
+    }
+
+    function deductSkillXp(skillName, amount) {
+      const sk = state.player.skills[skillName];
+      if (!sk || amount <= 0) return;
+      sk.xp = Math.max(0, sk.xp - amount);
+    }
+
+    function awardGeneralXp(amount) {
+      if (amount <= 0) return;
+      state.player.generalXp += amount;
+      let leveledUp = false;
+      while (state.player.generalXp >= getRequiredXp(state.player.level)) {
+        state.player.generalXp -= getRequiredXp(state.player.level);
+        state.player.level += 1;
+        leveledUp = true;
+      }
+      if (leveledUp) {
+        const commons = LOOT_COUPONS.filter(c => c.rarity === "Common");
+        const rares = LOOT_COUPONS.filter(c => c.rarity === "Rare");
+        const epics = LOOT_COUPONS.filter(c => c.rarity === "Epic");
+        const rewards = [
+          commons[Math.floor(Math.random() * commons.length)],
+          rares[Math.floor(Math.random() * rares.length)],
+          epics[Math.floor(Math.random() * epics.length)]
+        ].filter(Boolean);
+        rewards.forEach(r => state.player.activeCoupons.push({ ...r }));
+        showLevelUpModal(
+          `LEVEL ${state.player.level}!`,
+          `You reached ${getRankTitle(state.player.level)} and earned 3 reward coupons!`,
+          rewards
+        );
+      }
+    }
+
+    function deductGeneralXp(amount) {
+      if (amount <= 0) return;
+      state.player.generalXp = Math.max(0, state.player.generalXp - amount);
+    }
+
+    function awardGold(amount, bypassCap = false) {
+      if (!state.features.gold || amount <= 0) return 0;
+      const cap = state.rewardConfig.monthlyGoldCap || 1000;
+      const remainingCap = Math.max(0, cap - (state.player.monthlyGoldEarned || 0));
+      const actual = bypassCap ? amount : Math.min(amount, remainingCap);
+      state.player.goldBalance = (state.player.goldBalance || 0) + actual;
+      if (!bypassCap) {
+        state.player.monthlyGoldEarned = (state.player.monthlyGoldEarned || 0) + actual;
+      }
+      return actual;
+    }
+
+    function grantPotion(type) {
+      if (!state.features.potions) return;
+      const maxKey = type === "stamina" ? "staminaMax" : "healthMax";
+      const maxCount = state.rewardConfig[maxKey] || 2;
+      if (state.player.potions[type].length >= maxCount) return;
+      const expiresDayKey = getNextLocalDayKey(state.daily.dayKey);
+      state.player.potions[type].push({
+        id: `${type}_${Date.now()}_${Math.random()}`,
+        amount: 1,
+        expiresDayKey
+      });
+    }
+
+    function showLevelUpModal(title, subtitle, rewards) {
+      document.getElementById("levelUpTitle").textContent = title;
+      document.getElementById("levelUpSubtitle").textContent = subtitle;
+      const list = document.getElementById("levelUpRewardsList");
+      list.innerHTML = (rewards || []).map(r => {
+        const borderCol = r.rarity === "Epic" ? "#c084fc" : r.rarity === "Rare" ? "#38bdf8" : "#94a3b8";
+        return `
+          <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--bg-surface-alt); border:2px solid ${borderCol}; border-radius:var(--radius-btn);">
+            <span style="font-size:1.5rem;">${r.icon || "🎁"}</span>
+            <div>
+              <div style="font-weight:700; font-size:0.86rem;">${r.name}</div>
+              <div style="font-size:0.7rem; color:${borderCol}; font-weight:700;">${r.rarity}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("levelUpModal").classList.add("active");
+    }
+
+    function closeLevelUpModal() {
+      document.getElementById("levelUpModal").classList.remove("active");
+    }
+
+    function addQuestProgress(index, delta) {
       const q = state.daily.coreQuests[index];
-      if (q.completed) return;
-
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-      q.progress = Math.min(q.target, Math.max(0, Number((q.progress + amount).toFixed(1))));
-
+      if (!q || q.completed) return;
+      q.progress = Math.min(q.target, Number((q.progress + delta).toFixed(2)));
       if (q.progress >= q.target) {
-        completeCoreQuest(index, ex);
+        completeCoreQuest(index);
       } else {
         saveState();
         renderAll();
       }
     }
 
-    function resetCoreQuest(index) {
+    function completeCoreQuest(index) {
       const q = state.daily.coreQuests[index];
-      if (q.progress === 0 && !q.completed) return;
+      const ex = findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
 
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-
-      if (q.completed && q.rewardRecord) {
-        const rec = q.rewardRecord;
-        deductSkillXp(ex.skills[0], rec.xp1);
-        deductSkillXp(ex.skills[1], rec.xp2);
-        deductSkillXp(ex.skills[2], rec.xp3);
-        deductGeneralXp(rec.totalXp);
-
-        if (rec.gold > 0) {
-          state.player.goldBalance = Math.max(0, state.player.goldBalance - rec.gold);
-          state.player.monthlyGoldEarned = Math.max(0, state.player.monthlyGoldEarned - rec.gold);
-        }
-        if (rec.staminaSpent > 0) {
-          state.player.stamina = Math.min(100, state.player.stamina + rec.staminaSpent);
-        }
-      }
-
-      q.progress = 0;
-      q.completed = false;
-      q.setsDone = 0;
-      q.rewardRecord = null;
-      saveState();
-      renderAll();
-      showToast(`↺ Reset ${ex.tiers[q.tierIdx]} to 0.`);
-    }
-
-    function startBonusSet(index) {
-      const q = state.daily.coreQuests[index];
-      const maxSets = state.player.level >= 8 ? 3 : state.player.level >= 5 ? 2 : 1;
-      const doneSets = q.setsDone || (q.completed ? 1 : 0);
-      if (doneSets >= maxSets) return;
-
-      q.setsDone = doneSets;
-      q.progress = 0;
-      q.completed = false;
-      saveState();
-      renderAll();
-      showToast(`🔥 Bonus Set #${doneSets + 1} started! (${doneSets === 1 ? "1.5x" : "2.0x"} XP)`);
-    }
-
-    function completeCoreQuest(index, ex) {
-      const q = state.daily.coreQuests[index];
-      q.progress = q.target;
       q.completed = true;
-      q.setsDone = (q.setsDone || 0) + 1;
+      q.progress = q.target;
+      const nextSet = (q.setsDone || 0) + 1;
+      q.setsDone = nextSet;
 
-      const setMult = q.setsDone === 2 ? 1.5 : q.setsDone >= 3 ? 2.0 : 1.0;
-      const tierMult = [0.75, 0.9, 1.0, 1.25][q.tierIdx] || 1.0;
-      const totalXp = Math.round(100 * tierMult * setMult);
-      const xp1 = Math.round(totalXp * 0.60);
-      const xp2 = Math.round(totalXp * 0.25);
-      const xp3 = Math.round(totalXp * 0.15);
+      const mult = nextSet === 1 ? 1 : nextSet === 2 ? 1.5 : 2;
+      const baseXp = 100 + q.tierIdx * 20;
+      const totalXp = Math.round(baseXp * mult);
+      const primaryXp = Math.round(totalXp * 0.6);
+      const secXp = Math.round(totalXp * 0.25);
+      const tertXp = Math.round(totalXp * 0.15);
 
-      awardSkillXp(ex.skills[0], xp1);
-      awardSkillXp(ex.skills[1], xp2);
-      awardSkillXp(ex.skills[2], xp3);
+      const goldEarned = awardGold(Math.round(12 * mult));
+      const staminaCost = state.features.survivalBars ? ex.staminaCost : 0;
+      state.player.stamina = Math.max(0, state.player.stamina - staminaCost);
+
+      awardSkillXp(ex.skills[0], primaryXp);
+      awardSkillXp(ex.skills[1], secXp);
+      awardSkillXp(ex.skills[2], tertXp);
       awardGeneralXp(totalXp);
-
-      let staminaSpent = 0;
-      if (state.features.survivalBars) {
-        staminaSpent = Math.min(state.player.stamina, ex.staminaCost);
-        state.player.stamina = Math.max(0, state.player.stamina - ex.staminaCost);
-      }
 
       if (ex.fatigue >= 2 && ex.muscle !== "CNS" && ex.muscle !== "Full Body") {
         state.player.muscleCooldowns[ex.muscle] = getNextLocalDayKey(state.daily.dayKey);
       }
 
-      const dailyMaxGold = Math.round(state.rewardConfig.monthlyGoldCap / 26);
-      const questGold = Math.max(2, Math.round(dailyMaxGold * 0.16));
-      const actualGold = awardGold(questGold);
+      q.rewardRecord = {
+        totalXp, primaryXp, secXp, tertXp, goldEarned, staminaCost,
+        skills: [...ex.skills]
+      };
 
-      q.rewardRecord = { totalXp, xp1, xp2, xp3, gold: actualGold, staminaSpent };
-
-      const allCoreDone = state.daily.coreQuests.every(item => item.completed);
-      if (allCoreDone && !state.daily.coreRewardClaimed) {
+      const allDone = state.daily.coreQuests.every(item => item.completed);
+      if (allDone && !state.daily.coreRewardClaimed) {
         state.daily.coreRewardClaimed = true;
-        awardGold(Math.max(2, Math.round(dailyMaxGold * 0.12)));
-        grantPotion("stamina");
-
-        state.player.weeklyDaysCompleted = Math.min(7, state.player.weeklyDaysCompleted + 1);
-        if (state.player.weeklyDaysCompleted >= 5) {
+        state.player.weeklyDaysCompleted = (state.player.weeklyDaysCompleted || 0) + 1;
+        if (state.player.weeklyDaysCompleted >= 5 && state.features.lootbox) {
           state.player.lootboxReady = true;
         }
-        showToast(`🏆 Daily Core Complete! +1 ${state.rewardConfig.staminaName} earned!`);
+        grantPotion("stamina");
+        grantPotion("health");
+        showToast(`🏆 All Core Quests complete! +${totalXp} XP, +${goldEarned}g & Potions awarded!`);
       } else {
-        showToast(`✅ ${ex.tiers[q.tierIdx]} Complete! +${totalXp} XP`);
+        showToast(`✅ ${ex.tiers[q.tierIdx]} complete! +${totalXp} XP, +${goldEarned}g`);
       }
 
-      checkOvertimeUnlock();
       saveState();
       renderAll();
+    }
+
+    function startBonusSet(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      q.completed = false;
+      q.progress = 0;
+      q.sideDone = false;
+      saveState();
+      renderAll();
+      showToast("➕ Bonus set started!");
+    }
+
+    function resetCoreQuest(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      if (q.completed && q.rewardRecord) {
+        const rec = q.rewardRecord;
+        deductGeneralXp(rec.totalXp || 0);
+        if (Array.isArray(rec.skills)) {
+          deductSkillXp(rec.skills[0], rec.primaryXp || 0);
+          deductSkillXp(rec.skills[1], rec.secXp || 0);
+          deductSkillXp(rec.skills[2], rec.tertXp || 0);
+        }
+        if (rec.goldEarned) {
+          state.player.goldBalance = Math.max(0, (state.player.goldBalance || 0) - rec.goldEarned);
+          state.player.monthlyGoldEarned = Math.max(0, (state.player.monthlyGoldEarned || 0) - rec.goldEarned);
+        }
+        if (rec.staminaCost) {
+          state.player.stamina = Math.min(getMaxStamina(), (state.player.stamina || 0) + rec.staminaCost);
+        }
+      }
+      q.progress = 0;
+      q.sideDone = false;
+      q.completed = false;
+      q.rewardRecord = null;
+      saveState();
+      renderAll();
+      showToast("↺ Quest reset and rewards rolled back.");
+    }
+
+    function completeQuestSide(index) {
+      const q = state.daily.coreQuests[index];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+      q.sideDone = true;
+      q.progress = 0;
+      saveState();
+      renderAll();
+      showToast(`🔁 Side 1 complete for ${ex.tiers[q.tierIdx]}! Now do Side 2 (Right).`);
     }
 
     function completeSideQuest(index) {
       const item = state.daily.sideQuests[index];
-      if (item.completed) return;
+      if (!item || item.completed) return;
+      const sq = getAllSideQuests().find(s => s.id === item.id);
+      if (!sq) return;
 
-      const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
       item.completed = true;
+      awardSkillXp(sq.skills[0], 45);
+      awardSkillXp(sq.skills[1], 20);
+      awardSkillXp(sq.skills[2], 10);
+      awardGeneralXp(75);
+      const goldEarned = awardGold(8);
 
-      const totalXp = 75;
-      awardSkillXp(sq.skills[0], Math.round(totalXp * 0.60));
-      awardSkillXp(sq.skills[1], Math.round(totalXp * 0.25));
-      awardSkillXp(sq.skills[2], Math.round(totalXp * 0.15));
-      awardGeneralXp(totalXp);
-
-      if (state.features.survivalBars && sq.vitalityCost) {
+      if (sq.vitalityCost) {
         state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) - sq.vitalityCost;
         state.player.vitality = computeCurrentVitality();
       }
-
-      const dailyMaxGold = Math.round(state.rewardConfig.monthlyGoldCap / 26);
-      awardGold(Math.max(1, Math.round(dailyMaxGold * 0.08)));
-
-      const completedSideCount = state.daily.sideQuests.filter(s => s.completed).length;
-      if (completedSideCount === 1 || sq.brewsHealth) {
+      if (sq.brewsHealth) {
         grantPotion("health");
-        showToast(`🌿 ${sq.name} done! +1 ${state.rewardConfig.healthName} brewed!`);
-      } else {
-        showToast(`🌿 ${sq.name} complete! +${totalXp} XP`);
       }
 
       saveState();
       renderAll();
-    }
-
-    function checkOvertimeUnlock() {
-      const allCoreDone = state.daily.coreQuests.every(q => q.completed);
-      if (allCoreDone && state.player.stamina >= 40 && !state.daily.overtimeQuest) {
-        state.daily.overtimeQuest = {
-          name: "Overtime Dead-Hang / L-Sit Hold",
-          target: 60,
-          progress: 0,
-          completed: false
-        };
-      }
+      showToast(`🌿 ${sq.name} done! +75 XP, +${goldEarned}g`);
     }
 
     function completeOvertimeQuest() {
-      if (!state.daily.overtimeQuest || state.daily.overtimeQuest.completed) return;
-      state.daily.overtimeQuest.progress = 60;
-      state.daily.overtimeQuest.completed = true;
-      awardSkillXp("Strength", 90);
-      awardSkillXp("Intelligence", 45);
+      const ot = state.daily.overtimeQuest;
+      if (!ot || ot.completed) return;
+      ot.completed = true;
+      awardSkillXp(ot.skill || "Strength", 90);
       awardGeneralXp(150);
-      if (state.features.survivalBars) {
-        state.player.stamina = Math.max(0, state.player.stamina - 30);
-      }
+      const goldEarned = awardGold(20);
       saveState();
       renderAll();
-      showToast("🔥 Overtime Mastery Complete! +150 Bonus XP!");
-    }
-
-    function awardSkillXp(skillName, amount) {
-      const s = state.player.skills[skillName];
-      s.xp += amount;
-      let req = s.level * 250;
-      while (s.xp >= req) {
-        s.xp -= req;
-        s.level += 1;
-        req = s.level * 250;
-        showToast(`🎉 ${skillName} leveled up to Lv. ${s.level}!`);
-      }
-    }
-
-    function deductSkillXp(skillName, amount) {
-      const s = state.player.skills[skillName];
-      s.xp -= amount;
-      while (s.xp < 0 && s.level > 1) {
-        s.level -= 1;
-        s.xp += s.level * 250;
-      }
-      if (s.xp < 0) s.xp = 0;
-    }
-
-    function awardGeneralXp(amount) {
-      state.player.generalXp += amount;
-      let req = state.player.level * 500;
-      while (state.player.generalXp >= req) {
-        state.player.generalXp -= req;
-        state.player.level += 1;
-        req = state.player.level * 500;
-      }
-    }
-
-    function deductGeneralXp(amount) {
-      state.player.generalXp -= amount;
-      while (state.player.generalXp < 0 && state.player.level > 1) {
-        state.player.level -= 1;
-        state.player.generalXp += state.player.level * 500;
-      }
-      if (state.player.generalXp < 0) state.player.generalXp = 0;
-    }
-
-    function awardGold(amount) {
-      if (!state.features.gold) return 0;
-      const remainingCap = Math.max(0, state.rewardConfig.monthlyGoldCap - state.player.monthlyGoldEarned);
-      const actual = Math.min(amount, remainingCap);
-      state.player.goldBalance += actual;
-      state.player.monthlyGoldEarned += actual;
-      return actual;
-    }
-
-    /* ==========================================================================
-       POTIONS, SHOP & LOOT BOX MECHANICS
-       ========================================================================== */
-    function grantPotion(type) {
-      if (!state.features.potions) return;
-      const list = state.player.potions[type];
-      const maxCap = type === "stamina" ? (state.rewardConfig.staminaMax || 2) : (state.rewardConfig.healthMax || 2);
-      if (list.length >= maxCap) return;
-
-      const expires = getNextLocalDayKey(state.daily.dayKey);
-      if (type === "stamina") {
-        list.push({ id: Date.now(), expiresDayKey: expires });
-      } else {
-        list.push({ id: Date.now(), amount: 1.0, expiresDayKey: expires });
-      }
+      showToast(`🔥 Overtime Mastery complete! +150 XP, +${goldEarned}g`);
     }
 
     function consumeStaminaPotion(idx) {
+      if (!state.player.potions.stamina[idx]) return;
       pendingStaminaPotionIdx = idx;
       state.player.potions.stamina.splice(idx, 1);
-      state.player.stamina = Math.min(100, state.player.stamina + 50);
+      state.player.stamina = Math.min(getMaxStamina(), state.player.stamina + 50);
       selectedInventorySlot = null;
-      saveState();
-      renderAll();
 
       const repeatList = document.getElementById("repeatExerciseList");
-      repeatList.innerHTML = state.daily.coreQuests.map((q, i) => {
-        const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-        return `<button class="btn" style="justify-content:space-between;" onclick="chooseRepeatExercise(${i})">
-          <span>🔁 Repeat ${ex.tiers[q.tierIdx]}</span>
-          <span class="tag">${q.primaryAttr}</span>
-        </button>`;
-      }).join("");
+      if (repeatList) {
+        repeatList.innerHTML = state.daily.coreQuests.map((q, i) => {
+          const ex = findExerciseById(q.exerciseId);
+          return `<button class="btn btn-sm" style="justify-content:center;" onclick="repeatDailyExercise(${i})">🔁 ${ex ? ex.tiers[q.tierIdx] : q.primaryAttr}</button>`;
+        }).join("");
+      }
+
+      saveState();
+      renderAll();
       document.getElementById("staminaChoiceModal").classList.add("active");
     }
 
     function closeStaminaChoiceModal() {
+      pendingStaminaPotionIdx = null;
       document.getElementById("staminaChoiceModal").classList.remove("active");
     }
 
     function chooseHiddenGoalQuest() {
       const goals = state.profile.goals || {};
-      const activeGoals = Object.entries(goals).filter(([, txt]) => txt && txt.trim().length > 0);
-      let questName = "Bonus Mastery Variation: Dead-Hang / L-Sit";
-      let skillName = "Strength";
-      let targetText = "60 sec cumulative";
-
-      if (activeGoals.length > 0) {
-        const [attr, goalText] = activeGoals[Math.floor(Math.random() * activeGoals.length)];
-        skillName = attr;
-        const lv = state.player.skills[attr].level;
-        const stage = lv >= 5 ? "Peak Drill" : lv >= 3 ? "Progression Step" : "Foundation Step";
-        questName = `Goal [${stage}]: ${goalText}`;
-        targetText = attr === "Vitality" ? "1 intentional session" : `${10 + lv * 5} mins / reps`;
+      const phases = state.profile.goalPhases || {};
+      const customGoals = state.profile.customGoals || {};
+      const excludeName = typeof arguments[0] === "string" ? arguments[0] : null;
+      let customEntries = Object.entries(goals).filter(([_, val]) => val && val.trim().length > 0);
+      if (excludeName && customEntries.length > 1) {
+        const filtered = customEntries.filter(([_, val]) => !excludeName.includes(val));
+        if (filtered.length > 0) customEntries = filtered;
       }
 
-      state.daily.overtimeQuest = {
-        name: questName,
-        skill: skillName,
-        target: targetText,
-        completed: false
-      };
+      let quest;
+      if (customEntries.length > 0) {
+        const [skill, goalText] = customEntries[Math.floor(Math.random() * customEntries.length)];
+        const lv = Math.max(1, (state.player.skills[skill] && state.player.skills[skill].level) || 1);
+        const mins = Math.min(35, Math.round(5 + 30 * Math.pow((lv - 1) / 99, 1.27)));
+        const curPhase = Math.max(1, Math.min(4, phases[skill] || 1));
+
+        let phaseText = "";
+        const customObj = customGoals[skill];
+        if (customObj && customObj.title === goalText) {
+          phaseText = customObj.phases[curPhase - 1] || `Phase ${curPhase}`;
+        } else {
+          const tpl = (GOAL_TEMPLATES[skill] || []).find(t => t.name === goalText);
+          phaseText = tpl ? (tpl.phases[curPhase - 1] || tpl.phases[0]) : "";
+        }
+
+        quest = {
+          name: `Goal Drill: ${goalText}`,
+          phaseTag: phaseText ? `Phase ${curPhase}/4: ${phaseText}` : "",
+          skill,
+          targetMins: mins,
+          progressMins: 0,
+          target: `Accumulate ${mins} mins`,
+          completed: false
+        };
+      } else {
+        quest = {
+          name: "Dead-Hang / Isometric Core Mastery",
+          phaseTag: "Phase 1/4: Accumulated hold",
+          skill: "Strength",
+          targetMins: 1,
+          progressMins: 0,
+          target: "Accumulate 1 min",
+          completed: false
+        };
+      }
+      state.daily.overtimeQuest = quest;
       closeStaminaChoiceModal();
       saveState();
       renderAll();
-      showToast(`🔥 Hidden Quest Unlocked: ${questName}`);
+      switchView("quests", document.querySelectorAll(".nav-item")[0]);
+      showToast(`🔥 Hidden Goal Quest unlocked: ${quest.name}`);
     }
 
-    function chooseRepeatExercise(coreIdx) {
-      const q = state.daily.coreQuests[coreIdx];
-      const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-      state.daily.overtimeQuest = {
-        name: `Repeat: ${ex.tiers[q.tierIdx]}`,
-        skill: ex.skills[0],
-        target: `${q.target} ${ex.unitLabel}`,
-        completed: false
-      };
+    function rerollOvertimeQuest() {
+      const curName = state.daily.overtimeQuest ? state.daily.overtimeQuest.name : null;
+      chooseHiddenGoalQuest(curName);
+    }
+
+    function repeatDailyExercise(index) {
+      const q = state.daily.coreQuests[index];
+      if (!q) return;
+      q.completed = false;
+      q.progress = 0;
       closeStaminaChoiceModal();
       saveState();
       renderAll();
-      showToast(`🔁 Bonus Repeat Quest Added: ${ex.tiers[q.tierIdx]}`);
-    }
-
-    function completeOvertimeQuest() {
-      if (!state.daily.overtimeQuest || state.daily.overtimeQuest.completed) return;
-      state.daily.overtimeQuest.completed = true;
-      const skill = state.daily.overtimeQuest.skill || "Strength";
-      awardSkillXp(skill, 90);
-      awardSkillXp("Intelligence", 45);
-      awardGeneralXp(150);
-      if (state.features.survivalBars) {
-        state.player.stamina = Math.max(0, state.player.stamina - 30);
-      }
-      saveState();
-      renderAll();
-      showToast("🔥 Bonus Challenge Complete! +150 XP!");
-    }
-
-    function quickRefillVitality(label, amount) {
-      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + amount;
-      state.player.vitality = computeCurrentVitality();
-      saveState();
-      renderAll();
-      showToast(`💖 ${label}! +${amount} Vitality`);
+      switchView("quests", document.querySelectorAll(".nav-item")[0]);
+      showToast("🔁 Daily exercise reset for another round!");
     }
 
     function consumeHealthPotion(idx, halfOnly = false) {
-      const item = state.player.potions.health[idx];
-      if (halfOnly && item.amount === 1.0) {
-        item.amount = 0.5;
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + 15;
-        state.player.vitality = computeCurrentVitality();
-        showToast(`❤️ Drank half ${state.rewardConfig.healthName} (+15 Vitality). Remainder saved!`);
+      const p = state.player.potions.health[idx];
+      if (!p) return;
+      const boost = halfOnly ? 15 : Math.round(30 * (p.amount || 1));
+      if (halfOnly && p.amount > 0.5) {
+        p.amount = 0.5;
       } else {
-        const gain = item.amount === 0.5 ? 15 : 30;
         state.player.potions.health.splice(idx, 1);
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + gain;
-        state.player.vitality = computeCurrentVitality();
-        showToast(`❤️ Finished ${state.rewardConfig.healthName}! +${gain} Vitality`);
       }
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
+      selectedInventorySlot = null;
       saveState();
       renderAll();
+      showToast(`🧃 Restored +${boost} HP!`);
+    }
+
+    function buyEmergencyPotion(type) {
+      const cost = state.rewardConfig.staminaCost || 15;
+      const maxKey = type === "stamina" ? "staminaMax" : "healthMax";
+      const maxLimit = state.rewardConfig[maxKey] || 2;
+      const bought = state.player.shopBuysToday[type] || 0;
+
+      if (bought >= maxLimit) {
+        showToast(`Daily limit reached (${maxLimit}/${maxLimit}).`);
+        return;
+      }
+      if (state.player.goldBalance < cost) {
+        showToast(`Not enough Gold (need ${cost}g).`);
+        return;
+      }
+
+      state.player.goldBalance -= cost;
+      state.player.shopBuysToday[type] = bought + 1;
+      state.player.potions[type].push({
+        id: `${type}_buy_${Date.now()}`,
+        amount: 1,
+        expiresDayKey: getNextLocalDayKey(state.daily.dayKey)
+      });
+      saveState();
+      renderAll();
+      showToast(`🛒 Purchased ${type === "stamina" ? state.rewardConfig.staminaName : state.rewardConfig.healthName}!`);
     }
 
     function logPowerNap() {
@@ -2840,40 +3465,56 @@
       state.player.vitality = computeCurrentVitality();
       saveState();
       renderAll();
-      showToast("😴 20-min Power Nap logged! +25 Vitality");
+      showToast("😴 20-min Power Nap logged! +25 HP restored.");
     }
 
-    function buyEmergencyPotion(type) {
-      const maxCap = type === "stamina" ? (state.rewardConfig.staminaMax || 2) : (state.rewardConfig.healthMax || 2);
-      if (state.player.shopBuysToday[type] >= maxCap) {
-        showToast(`Daily emergency purchase limit (${maxCap}/day) reached!`);
-        return;
-      }
-      if (state.player.potions[type].length >= maxCap) {
-        showToast(`Inventory full (Max ${maxCap})!`);
-        return;
-      }
-      const cost = type === "stamina" ? state.rewardConfig.staminaCost : state.rewardConfig.healthCost;
-      if (state.player.goldBalance < cost) {
-        showToast("Not enough Gold!");
-        return;
-      }
-      state.player.goldBalance -= cost;
-      state.player.shopBuysToday[type] += 1;
-      grantPotion(type);
+    function quickRefillVitality(label, boost) {
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
       saveState();
       renderAll();
-      showToast(`🪙 Purchased extra ${type === "stamina" ? state.rewardConfig.staminaName : state.rewardConfig.healthName}!`);
+      showToast(`💚 ${label}: +${boost} HP restored!`);
     }
 
     function spendGoldPrompt() {
-      const amtStr = prompt(`Enter amount of Gold to spend on your hobby/want (Available: ${state.player.goldBalance}):`);
-      const amt = parseInt(amtStr, 10);
-      if (!amt || amt <= 0 || amt > state.player.goldBalance) return;
-      state.player.goldBalance -= amt;
+      if (state.player.goldBalance <= 0) {
+        showToast("Your wallet is empty.");
+        return;
+      }
+      document.getElementById("spendGoldAvailable").textContent = `${state.player.goldBalance} Gold`;
+      const amountInput = document.getElementById("spendGoldAmount");
+      amountInput.value = "";
+      amountInput.max = state.player.goldBalance;
+      document.getElementById("spendGoldNote").value = "";
+      document.getElementById("spendGoldModal").classList.add("active");
+      setTimeout(() => amountInput.focus(), 50);
+    }
+
+    function closeSpendGoldModal() {
+      document.getElementById("spendGoldModal").classList.remove("active");
+    }
+
+    function confirmSpendGold() {
+      const amount = Math.floor(Number(document.getElementById("spendGoldAmount").value));
+      const note = document.getElementById("spendGoldNote").value.trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast("Enter a valid Gold amount greater than 0.");
+        return;
+      }
+      if (amount > state.player.goldBalance) {
+        showToast(`Not enough Gold (balance: ${state.player.goldBalance}g).`);
+        return;
+      }
+
+      state.player.goldBalance -= amount;
+      addRewardLog("🪙", `Spent ${amount} Gold`, note || "Hobby budget purchase");
       saveState();
       renderAll();
-      showToast(`🛍️ Spent ${amt} Gold on real-world reward!`);
+      closeSpendGoldModal();
+      showToast(note
+        ? `🪙 Spent ${amount} Gold on "${note}"!`
+        : `🪙 Spent ${amount} Gold on your real-world hobby budget!`);
     }
 
     function openLootBox() {
@@ -2881,190 +3522,126 @@
       state.player.lootboxReady = false;
       state.player.weeklyDaysCompleted = 0;
 
-      const drop = LOOT_COUPONS[Math.floor(Math.random() * LOOT_COUPONS.length)];
-      if (drop.bonusGold) {
-        state.player.goldBalance += drop.bonusGold;
-      } else {
-        state.player.activeCoupons.push({
-          id: Date.now(),
-          icon: drop.icon || "🎟️",
-          rarity: drop.rarity,
-          type: drop.type || "snack",
-          sellValue: drop.sellValue || 10,
-          vitBoost: drop.vitBoost || 20,
-          name: drop.name
-        });
-      }
+      const epics = LOOT_COUPONS.filter(c => c.rarity === "Epic");
+      const reward = epics[Math.floor(Math.random() * epics.length)] || LOOT_COUPONS[LOOT_COUPONS.length - 1];
+      state.player.activeCoupons.push({ ...reward });
+
       saveState();
       renderAll();
-      showToast(`🎁 Loot Box Opened: ${drop.icon || "🎟️"} [${drop.rarity}] ${drop.name}!`);
-    }
-
-    function equipOrUseCoupon(idx) {
-      const c = state.player.activeCoupons.splice(idx, 1)[0];
-      if (!c) return;
-      selectedInventorySlot = null;
-
-      if (c.type === "outing") {
-        state.player.activeEvent = { ...c };
-        showToast(`🎉 Equipped Outing Quest: ${c.name} (check Quests tab!)`);
-      } else {
-        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + (c.vitBoost || 20);
-        state.player.vitality = computeCurrentVitality();
-        showToast(`${c.icon || "🎟️"} Enjoyed ${c.name}! +${c.vitBoost || 20} Vitality`);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function sellCouponForGold(idx) {
-      const c = state.player.activeCoupons.splice(idx, 1)[0];
-      if (!c) return;
-      selectedInventorySlot = null;
-      const val = c.sellValue || 10;
-      state.player.goldBalance += val;
-      saveState();
-      renderAll();
-      showToast(`🪙 Sold ${c.name} for +${val} Gold!`);
-    }
-
-    function completeActiveEvent() {
-      if (!state.player.activeEvent) return;
-      const ev = state.player.activeEvent;
-      state.player.activeEvent = null;
-      const boost = ev.vitBoost || 35;
-      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
-      state.player.vitality = computeCurrentVitality();
-      awardSkillXp("Vitality", 60);
-      awardGeneralXp(80);
-      saveState();
-      renderAll();
-      showToast(`🎉 Outing Complete: ${ev.name}! +${boost} Vitality & +80 XP`);
-    }
-
-    function redeemCoupon(idx) {
-      equipOrUseCoupon(idx);
+      showLevelUpModal(
+        "EPIC LOOT BOX!",
+        "5 active days completed! You unlocked a guaranteed Epic reward:",
+        [reward]
+      );
     }
 
     /* ==========================================================================
-       UI RENDERING
+       RENDERING ENGINE (HUD, QUESTS, STATS, INVENTORY & COUPONS)
        ========================================================================== */
     function renderAll() {
-      document.getElementById("hudLevel").textContent = `LV. ${state.player.level}`;
-      document.getElementById("hudUserName").textContent = state.profile.name || "Adventurer";
-      document.getElementById("hudRankTitle").textContent = getRankTitle(state.player.level);
-      document.getElementById("hudGold").textContent = state.player.goldBalance;
-      document.getElementById("hudGoldPill").style.display = state.features.gold ? "flex" : "none";
-
-      const reqXp = state.player.level * 500;
-      document.getElementById("hudXpBar").style.width = `${Math.min(100, (state.player.generalXp / reqXp) * 100)}%`;
-      document.getElementById("hudXpText").textContent = `${state.player.generalXp}/${reqXp}`;
-
-      const surv = document.getElementById("hudSurvivalBars");
-      surv.style.display = state.features.survivalBars ? "grid" : "none";
-      if (state.features.survivalBars) {
-        document.getElementById("hudStaminaBar").style.width = `${state.player.stamina}%`;
-        document.getElementById("hudStaminaVal").textContent = state.player.stamina;
-        state.player.vitality = computeCurrentVitality();
-        document.getElementById("hudVitalityBar").style.width = `${state.player.vitality}%`;
-        document.getElementById("hudVitalityVal").textContent = state.player.vitality;
-      }
-
-      renderCoreQuests();
-      renderSideQuests();
-      renderOvertimeQuest();
+      renderHud();
+      renderQuests();
       renderStats();
       renderInventory();
       renderSettings();
     }
 
-    function getDynamicIncrementButtons(q, idx, unitLabel) {
-      if (q.completed) {
-        return `<button class="btn btn-sm btn-primary" disabled>✓ Done</button>`;
+    function renderHud() {
+      document.getElementById("hudLevel").textContent = `LV. ${state.player.level}`;
+      document.getElementById("hudUserName").textContent = state.profile.name || "Adventurer";
+      document.getElementById("hudRankTitle").textContent = getRankTitle(state.player.level);
+
+      const reqXp = getRequiredXp(state.player.level);
+      const pct = Math.min(100, Math.round((state.player.generalXp / reqXp) * 100));
+      document.getElementById("hudXpBar").style.width = `${pct}%`;
+      document.getElementById("hudXpText").textContent = `${state.player.generalXp}/${reqXp}`;
+
+      const goldPill = document.getElementById("hudGoldPill");
+      if (goldPill) {
+        goldPill.style.display = state.features.gold ? "flex" : "none";
+        document.getElementById("hudGold").textContent = state.player.goldBalance;
       }
 
-      const remaining = Number((q.target - q.progress).toFixed(1));
-      let buttonsHtml = "";
-
-      if (unitLabel === "min") {
-        if (remaining > 0.5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 0.5)">+0.5</button>`;
-        }
-        if (remaining > 1) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 1)">+1</button>`;
-        }
-        if (remaining > 2) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-        return buttonsHtml;
+      const surv = document.getElementById("hudSurvivalBars");
+      if (surv) {
+        const maxStm = getMaxStamina();
+        const maxHp = getMaxHp();
+        surv.style.display = state.features.survivalBars ? "grid" : "none";
+        document.getElementById("hudStaminaBar").style.width = `${Math.min(100, Math.round((state.player.stamina / maxStm) * 100))}%`;
+        document.getElementById("hudStaminaVal").textContent = `${state.player.stamina}`;
+        state.player.vitality = computeCurrentVitality();
+        document.getElementById("hudVitalityBar").style.width = `${Math.min(100, Math.round((state.player.vitality / maxHp) * 100))}%`;
+        document.getElementById("hudVitalityVal").textContent = `${state.player.vitality}`;
       }
-
-      if (q.target <= 5) {
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else if (q.target <= 10) {
-        if (remaining > 2) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else if (q.target < 15) {
-        if (remaining > 5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      } else {
-        if (remaining > 5) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
-        }
-        if (remaining > 10) {
-          buttonsHtml += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
-        }
-        buttonsHtml += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${remaining})">Complete</button>`;
-      }
-
-      return buttonsHtml;
     }
 
-    function renderCoreQuests() {
+    function renderQuests() {
+      // Debuff banner
       const debuffBanner = document.getElementById("debuffBanner");
       if (state.player.activeDebuff) {
         const d = state.player.activeDebuff;
+        const label = d.type === "sick" ? "🤒 Sick Debuff Active" : "🩸 Period Debuff Active";
         debuffBanner.style.display = "flex";
-        debuffBanner.innerHTML = `
-          <span>${d.type === "sick" ? "🤒 Sick Debuff" : "🩸 Period Debuff"} active (until ${d.expiresDayKey}) — targets eased to 60%</span>
-          <button class="btn btn-sm" onclick="clearDebuff()">Clear</button>
-        `;
+        debuffBanner.innerHTML = `<span><strong>${label}</strong> — Targets eased to 60% until ${d.expiresDayKey}</span><button class="btn btn-sm" onclick="clearDebuff()">Clear</button>`;
       } else {
         debuffBanner.style.display = "none";
       }
 
-      const lowVitBanner = document.getElementById("lowVitalityBanner");
-      if (state.features.survivalBars && state.player.vitality <= 25) {
-        lowVitBanner.style.display = "flex";
-        lowVitBanner.innerHTML = `
-          <div><strong>⚠️ Low Mental Battery (${state.player.vitality}):</strong> Ready to do something fun or restorative?</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="quickRefillVitality('Long Hot Shower', 20)">🚿 Shower (+20)</button>
-            <button class="btn btn-sm" onclick="quickRefillVitality('Morning Coffee / Tea', 15)">☕ Brew (+15)</button>
-            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[2])">🎒 Open Inventory</button>
+      // Low Vitality / HP comfort alert
+      const lowBanner = document.getElementById("lowVitalityBanner");
+      const maxHp = getMaxHp();
+      const hpPct = Math.round((state.player.vitality / maxHp) * 100);
+      if (state.features.survivalBars && hpPct <= 25) {
+        lowBanner.style.display = "flex";
+        lowBanner.innerHTML = `
+          <div><strong>⚠️ Low Health (${state.player.vitality}/${maxHp} HP • ${hpPct}%):</strong> Your mental battery is running low. Ready to do something fun or restorative?</div>
+          <div class="btn-group">
+            <button class="btn btn-sm" onclick="quickRefillVitality('Long hot shower', 20)">🚿 Shower (+20)</button>
+            <button class="btn btn-sm" onclick="quickRefillVitality('Warm coffee / tea break', 15)">☕ Brew (+15)</button>
+            <button class="btn btn-sm btn-primary" onclick="switchView('inventory', document.querySelectorAll('.nav-item')[1])">🎒 Pouch</button>
           </div>
         `;
       } else {
-        lowVitBanner.style.display = "none";
+        lowBanner.style.display = "none";
       }
 
+      // Bedtime wind-down prompt (within 45 mins of bedtime or past it)
+      const bedBanner = document.getElementById("bedtimeBanner");
+      if (bedBanner) {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const [bedH, bedM] = (state.profile.bedtime || "22:30").split(":").map(Number);
+        const bedMins = bedH * 60 + bedM;
+        const minsUntilBed = bedMins - nowMins;
+        if (minsUntilBed <= 45 && minsUntilBed >= -120) {
+          bedBanner.style.display = "flex";
+          bedBanner.innerHTML = `
+            <div><strong>🌙 Wind-down time!</strong> Bedtime is <strong>${state.profile.bedtime || "22:30"}</strong>. Rest up to recharge for tomorrow.</div>
+            <button class="btn btn-sm btn-primary" onclick="logGoingToBed()">Going to Bed</button>
+          `;
+        } else {
+          bedBanner.style.display = "none";
+        }
+      }
+
+      // Active Special Event (Outing Coupon)
       const evWrap = document.getElementById("activeEventWrapper");
+      const evContainer = document.getElementById("activeEventContainer");
       if (state.player.activeEvent) {
         const ev = state.player.activeEvent;
         evWrap.style.display = "block";
-        document.getElementById("activeEventContainer").innerHTML = `
-          <div class="card" style="border-color: var(--gold-color);">
+        evContainer.innerHTML = `
+          <div class="card" style="border-color: var(--accent-secondary);">
             <div class="quest-top">
-              <div>
-                <div class="quest-name">${ev.icon || "🎉"} ${ev.name}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">[${ev.rarity}] Special Event • +${ev.vitBoost || 35} Vitality</div>
+              <div class="quest-name">${ev.icon || "🎉"} ${ev.name}</div>
+              <span class="tag">${ev.rarity}</span>
+            </div>
+            <div class="quest-controls" style="margin-top:8px;">
+              <span style="font-size:0.75rem; color:var(--text-muted);">Completing grants +${ev.vitBoost || 30} HP</span>
+              <div class="btn-group">
+                <button class="btn btn-sm" onclick="unequipActiveEvent()" title="Return to inventory">↩ Unequip</button>
+                <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">✅ Complete Event</button>
               </div>
-              <button class="btn btn-sm btn-primary" onclick="completeActiveEvent()">Complete</button>
             </div>
           </div>
         `;
@@ -3072,132 +3649,227 @@
         evWrap.style.display = "none";
       }
 
-      const container = document.getElementById("coreQuestsContainer");
+      // Daily Core Quests
+      const coreContainer = document.getElementById("coreQuestsContainer");
       const doneCount = state.daily.coreQuests.filter(q => q.completed).length;
-      const maxSets = state.player.level >= 8 ? 3 : state.player.level >= 5 ? 2 : 1;
-      document.getElementById("coreProgressSummary").textContent = `${doneCount} / 4 Done${isGymDayToday() ? " • Gym Day" : ""}`;
+      document.getElementById("coreProgressSummary").textContent = `${doneCount} / ${state.daily.coreQuests.length} Done`;
 
-      container.innerHTML = state.daily.coreQuests.map((q, idx) => {
-        const ex = EXERCISE_DB.find(e => e.id === q.exerciseId);
-        const variantName = ex.tiers[q.tierIdx];
+      const maxSets = state.player.level >= 60 ? 3 : state.player.level >= 30 ? 2 : 1;
+
+      coreContainer.innerHTML = state.daily.coreQuests.map((q, idx) => {
+        const ex = findExerciseById(q.exerciseId);
+        if (!ex) return "";
         const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-        const hasProgress = q.progress > 0 || q.completed;
-        const dispProg = ex.unitLabel === "min" ? Number(q.progress.toFixed(1)) : q.progress;
-        const setsDone = q.setsDone || (q.completed ? 1 : 0);
-        const canBonusSet = q.completed && setsDone < maxSets;
+        const tagClass = `tag-${q.primaryAttr.slice(0, 3).toLowerCase()}`;
+        const doneSets = q.setsDone || (q.completed ? 1 : 0);
+
+        let actionBtns = "";
+        if (!q.completed) {
+          if (ex.unitLabel !== "min" && ex.unitLabel !== "sec") {
+            if (q.target >= 15) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 10)">+10</button>`;
+            } else if (q.target >= 11) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 5)">+5</button>`;
+            } else if (q.target >= 6) {
+              actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
+            }
+          }
+          if (ex.perSide && !q.sideDone) {
+            actionBtns += `<button class="btn btn-sm btn-primary" onclick="completeQuestSide(${idx})">Side 1 Done</button>`;
+          } else {
+            actionBtns += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${q.target})">Complete</button>`;
+          }
+        } else if (doneSets < maxSets) {
+          actionBtns += `<button class="btn btn-sm btn-primary" onclick="startBonusSet(${idx})">➕ Bonus Set #${doneSets + 1}</button>`;
+        }
+
+        const isTimed = ex.unitLabel === "sec" || ex.unitLabel === "min";
+        const timerBtn = (!q.completed && isTimed)
+          ? `<button class="btn btn-sm" onclick="openExerciseTimer(${idx})" title="Open timer">⏱ Timer</button>`
+          : "";
+
+        const resetBtn = (q.progress > 0 || q.sideDone || q.completed)
+          ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset progress">↺</button>`
+          : "";
+
+        const eqLabel = formatEquipmentLabel(ex.equipmentReq);
 
         return `
           <div class="card ${q.completed ? "completed" : ""}">
             <div class="quest-top">
               <div>
-                <div class="quest-name">${variantName}</div>
-                <div style="font-size: 0.74rem; color: var(--text-muted);">
-                  Tier ${q.tierIdx} • ${ex.muscle} • -${ex.staminaCost} Stamina${maxSets > 1 ? ` • Set ${Math.max(1, setsDone)}/${maxSets}` : ""}
+                <div class="quest-name">${ex.tiers[q.tierIdx]}</div>
+                <div class="quest-meta" style="margin-top:4px;">
+                  <span class="tag ${tagClass}">${q.primaryAttr}</span>
+                  <span class="tag">Tier ${q.tierIdx}</span>
+                  <span class="tag">${ex.muscle}</span>
+                  ${eqLabel ? `<span class="tag">🏋️ ${eqLabel}</span>` : ""}
+                  ${ex.perSide ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${q.sideDone ? "Side 2/2 (Right)" : "Side 1/2 (Left)"}</span>` : ""}
+                  ${state.features.survivalBars ? `<span class="tag">-${ex.staminaCost} STM</span>` : ""}
+                  ${maxSets > 1 ? `<span class="tag">Set ${doneSets}/${maxSets}</span>` : ""}
                 </div>
               </div>
-              <span class="tag tag-${ex.skills[0].slice(0,3).toLowerCase()}">${ex.skills[0]}</span>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Step down">⬇</button>
+                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Step up">⬆</button>
+                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll">🎲</button>
+              </div>
             </div>
-
-            <div class="quest-meta">
-              <span class="tag">1° ${ex.skills[0]} (60%)</span>
-              <span class="tag">2° ${ex.skills[1]} (25%)</span>
-              <span class="tag">3° ${ex.skills[2]} (15%)</span>
-            </div>
-
             <div class="quest-progress-row">
-              <div class="bar-track" style="height: 10px;">
-                <div class="bar-fill" style="width: ${pct}%; background: var(--accent-primary);"></div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%; background:var(--accent-primary);"></div>
               </div>
-              <span style="font-size: 0.8rem; font-weight: 700; min-width: 72px; text-align: right;">
-                ${dispProg} / ${q.target} ${ex.unitLabel}
-              </span>
+              <span class="bar-val" style="width:auto;">${q.progress} / ${q.target} ${ex.unitLabel}</span>
             </div>
-
             <div class="quest-controls">
-              <div class="btn-group">
-                ${getDynamicIncrementButtons(q, idx, ex.unitLabel)}
-                ${canBonusSet ? `<button class="btn btn-sm" onclick="startBonusSet(${idx})">➕ Bonus Set (${setsDone === 1 ? "1.5x" : "2.0x"})</button>` : ""}
-                ${hasProgress ? `<button class="btn btn-sm" onclick="resetCoreQuest(${idx})" title="Reset exercise progress & rollback rewards">↺</button>` : ""}
-              </div>
-              <div class="btn-group">
-                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Easier Regression" ${q.completed || q.tierIdx === 0 ? "disabled" : ""}>⬇️</button>
-                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Harder Progression" ${q.completed || q.tierIdx === 3 ? "disabled" : ""}>⬆️</button>
-                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll Exercise" ${q.completed ? "disabled" : ""}>🎲</button>
-              </div>
+              <div class="btn-group">${timerBtn}${actionBtns}</div>
+              ${resetBtn}
             </div>
           </div>
         `;
       }).join("");
-    }
 
-    function renderSideQuests() {
-      const wrapper = document.getElementById("sideQuestsWrapper");
-      wrapper.style.display = state.features.sideQuests ? "block" : "none";
-      if (!state.features.sideQuests) return;
-
-      const container = document.getElementById("sideQuestsContainer");
-      container.innerHTML = state.daily.sideQuests.map((item, idx) => {
-        const sq = SIDE_QUEST_DB.find(s => s.id === item.id);
-        return `
-          <div class="card ${item.completed ? "completed" : ""}">
+      // Overtime / Hidden Goal Quest
+      const otWrap = document.getElementById("overtimeWrapper");
+      const otContainer = document.getElementById("overtimeContainer");
+      if (state.daily.overtimeQuest) {
+        const ot = state.daily.overtimeQuest;
+        const targetMins = ot.targetMins || 15;
+        const progMins = ot.progressMins || 0;
+        const pct = Math.min(100, Math.round((progMins / Math.max(1, targetMins)) * 100));
+        otWrap.style.display = "block";
+        otContainer.innerHTML = `
+          <div class="card ${ot.completed ? "completed" : ""}" style="border-color: var(--accent-secondary);">
             <div class="quest-top">
               <div>
-                <div class="quest-name">${sq.name}</div>
-                <div style="font-size: 0.74rem; color: var(--text-muted);">${sq.category} • Goal: ${sq.target}</div>
+                <div class="quest-name">🔥 ${ot.name}</div>
+                <div class="quest-meta" style="margin-top:4px;">
+                  <span class="tag tag-${(ot.skill || "Strength").slice(0, 3).toLowerCase()}">${ot.skill || "Strength"}</span>
+                  ${ot.phaseTag ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${ot.phaseTag}</span>` : ""}
+                  <span class="tag">${ot.target}</span>
+                </div>
               </div>
-              <button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})" ${item.completed ? "disabled" : ""}>
-                ${item.completed ? "✓ Done" : "Complete"}
-              </button>
+              <div style="display:flex; gap:4px;">
+                ${!ot.completed ? `<button class="btn btn-sm" onclick="rerollOvertimeQuest()" title="Reroll goal">🎲</button>` : ""}
+              </div>
             </div>
-            <div class="quest-meta" style="margin-bottom: 0;">
-              <span class="tag tag-${sq.skills[0].slice(0,3).toLowerCase()}">1° ${sq.skills[0]}</span>
-              <span class="tag">2° ${sq.skills[1]}</span>
-              <span class="tag">3° ${sq.skills[2]}</span>
-              ${sq.brewsHealth ? `<span class="tag tag-vit">+1 Potion Synergy</span>` : ""}
-            </div>
+            ${!ot.completed ? `
+              <div class="quest-progress-row">
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct}%; background:var(--accent-secondary);"></div>
+                </div>
+                <span class="bar-val" style="width:auto;">${progMins} / ${targetMins} min</span>
+              </div>
+              <div class="quest-controls">
+                <div class="btn-group">
+                  <button class="btn btn-sm" onclick="openOvertimeTimer()">⏱ Timer</button>
+                  <button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()">Complete</button>
+                </div>
+              </div>
+            ` : `<span class="tag" style="color:var(--accent-primary);">Done</span>`}
           </div>
         `;
-      }).join("");
-    }
-
-    function renderOvertimeQuest() {
-      const wrap = document.getElementById("overtimeWrapper");
-      const ot = state.daily.overtimeQuest;
-      if (!ot) {
-        wrap.style.display = "none";
-        return;
+      } else {
+        otWrap.style.display = "none";
       }
-      wrap.style.display = "block";
-      document.getElementById("overtimeContainer").innerHTML = `
-        <div class="card ${ot.completed ? "completed" : ""}">
-          <div class="quest-top">
-            <div>
-              <div class="quest-name">${ot.name}</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">Goal: ${ot.target} • Skill: ${ot.skill || "Strength"}</div>
+
+      // Side Quests
+      const sideWrap = document.getElementById("sideQuestsWrapper");
+      const sideContainer = document.getElementById("sideQuestsContainer");
+      sideWrap.style.display = state.features.sideQuests ? "block" : "none";
+      if (state.features.sideQuests) {
+        sideContainer.innerHTML = (state.daily.sideQuests || []).map((item, idx) => {
+          const sq = getAllSideQuests().find(s => s.id === item.id);
+          if (!sq) return "";
+          const targetSec = parseTargetSeconds(sq.target);
+          const isTimed = targetSec > 0;
+          const elapsedSec = Math.min(targetSec, item.elapsedSec || 0);
+          const pct = isTimed ? Math.min(100, Math.round((elapsedSec / targetSec) * 100)) : 0;
+          const skillTags = (sq.skills || []).map(sk => {
+            const cls = `tag-${sk.slice(0, 3).toLowerCase()}`;
+            return `<span class="tag ${cls}">${sk}</span>`;
+          }).join("");
+          return `
+            <div class="card ${item.completed ? "completed" : ""}">
+              <div class="quest-top">
+                <div>
+                  <div class="quest-name">${sq.name}</div>
+                  <div class="quest-meta" style="margin-top:4px;">
+                    <span class="tag">${sq.category}</span>
+                    <span class="tag">${sq.target}</span>
+                    ${skillTags}
+                  </div>
+                </div>
+                ${item.completed
+                  ? `<span class="tag" style="color:var(--accent-primary);">Done</span>`
+                  : `<div style="display:flex; gap:6px; flex-shrink:0;">
+                      ${isTimed ? `<button class="btn btn-sm" onclick="openSideQuestTimer(${idx})" title="Open timer">⏱ Timer</button>` : ""}
+                      <button class="btn btn-sm btn-primary" onclick="completeSideQuest(${idx})">Done</button>
+                    </div>`}
+              </div>
+              ${!item.completed && isTimed && elapsedSec > 0 ? `
+                <div class="quest-progress-row" style="margin-top:8px; margin-bottom:0;">
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width:${pct}%; background:var(--accent-primary);"></div>
+                  </div>
+                  <span class="bar-val" style="width:auto;">${formatTimerSec(elapsedSec)} / ${formatTimerSec(targetSec)}</span>
+                </div>
+              ` : ""}
             </div>
-            <button class="btn btn-sm btn-primary" onclick="completeOvertimeQuest()" ${ot.completed ? "disabled" : ""}>
-              ${ot.completed ? "✓ Claimed" : "Complete (+150 XP)"}
-            </button>
-          </div>
-        </div>
-      `;
+          `;
+        }).join("");
+      }
     }
 
     function renderStats() {
+      const maxStm = getMaxStamina();
+      const maxHp = getMaxHp();
+      const curStm = state.player.stamina;
+      const curHp = state.player.vitality;
+      const stmPct = Math.min(100, Math.round((curStm / maxStm) * 100));
+      const hpPct = Math.min(100, Math.round((curHp / maxHp) * 100));
+
       const moodStatus = document.getElementById("statsMoodStatus");
       const moodLabel = document.getElementById("statsMoodLabel");
       if (moodStatus && moodLabel) {
         if (state.player.moodCheckedInDayKey === state.daily.dayKey) {
-          moodStatus.textContent = `Logged today`;
-          moodLabel.textContent = `${state.player.moodEmoji || "🙂"} Starting HP: ${state.player.vitalityBase} (Now: ${state.player.vitality})`;
+          moodStatus.textContent = "Logged today";
+          moodLabel.textContent = `${state.player.moodEmoji || "🙂"} Current HP: ${curHp} / ${maxHp} (${hpPct}%)`;
         } else {
-          moodStatus.textContent = `Not logged today`;
-          moodLabel.textContent = `Check in to set your starting HP`;
+          moodStatus.textContent = "Not logged today";
+          moodLabel.textContent = "Check in to set your starting HP";
         }
       }
 
+      const vitalsCard = document.getElementById("statsVitalsCard");
+      if (vitalsCard) {
+        vitalsCard.innerHTML = `
+          <div style="margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:4px;">
+              <span>⚡ Stamina (Lv. ${state.player.level})</span>
+              <span>${curStm} / ${maxStm} (${stmPct}%)</span>
+            </div>
+            <div class="bar-track" style="height:10px;">
+              <div class="bar-fill" style="width:${stmPct}%; background:var(--bar-stamina);"></div>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">+5 Max Stamina per Character Level (up to 250)</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:4px;">
+              <span>❤️ Health / HP (Vitality Lv. ${state.player.skills.Vitality.level})</span>
+              <span>${curHp} / ${maxHp} (${hpPct}%)</span>
+            </div>
+            <div class="bar-track" style="height:10px;">
+              <div class="bar-fill" style="width:${hpPct}%; background:var(--bar-vitality);"></div>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">+5 Max HP per Vitality Level • Drains toward 25% by ${state.profile.bedtime || "22:30"}</div>
+          </div>
+        `;
+      }
+
       const grid = document.getElementById("statsGridContainer");
-      const colorMap = {
+      const colors = {
         Strength: "var(--stat-str)",
         Endurance: "var(--stat-end)",
         Agility: "var(--stat-agi)",
@@ -3205,209 +3877,399 @@
         Vitality: "var(--stat-vit)",
         Intelligence: "var(--stat-int)"
       };
-
       grid.innerHTML = Object.entries(state.player.skills).map(([name, data]) => {
         const req = data.level * 250;
-        const pct = Math.min(100, (data.xp / req) * 100);
+        const pct = Math.min(100, Math.round((data.xp / req) * 100));
         return `
           <div class="stat-card">
             <div class="stat-card-header">
-              <span style="color: ${colorMap[name]};">${name}</span>
+              <span style="color:${colors[name]};">${name}</span>
               <span>Lv. ${data.level}</span>
             </div>
-            <div class="bar-track" style="height: 8px; margin-bottom: 4px;">
-              <div class="bar-fill" style="width: ${pct}%; background: ${colorMap[name]};"></div>
+            <div class="bar-track" style="margin-bottom:4px;">
+              <div class="bar-fill" style="width:${pct}%; background:${colors[name]};"></div>
             </div>
-            <div style="font-size: 0.7rem; color: var(--text-muted); text-align: right;">${data.xp} / ${req} XP</div>
+            <div style="font-size:0.7rem; color:var(--text-muted); text-align:right;">${data.xp} / ${req} XP</div>
           </div>
         `;
       }).join("");
 
-      const muscles = ["Push", "Pull", "Legs", "Core"];
-      document.getElementById("fatigueStatusCard").innerHTML = muscles.map(m => {
-        const cd = state.player.muscleCooldowns[m];
-        const resting = cd && cd > state.daily.dayKey;
+      const fatigueCard = document.getElementById("fatigueStatusCard");
+      const muscleGroups = ["Push", "Pull", "Legs", "Core"];
+      fatigueCard.innerHTML = muscleGroups.map(group => {
+        const cooldownDay = state.player.muscleCooldowns && state.player.muscleCooldowns[group];
+        const isResting = cooldownDay && cooldownDay > state.daily.dayKey;
         return `
-          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border-color); font-size: 0.85rem;">
-            <span><strong>${m}</strong> Muscle Group</span>
-            <span style="color: ${resting ? "var(--stat-end)" : "var(--stat-agi)"}; font-weight: 600;">
-              ${resting ? "⏳ Recovering (24h)" : "✅ Ready"}
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border-color); font-size:0.84rem;">
+            <span style="font-weight:700;">${group}</span>
+            <span style="color:${isResting ? "var(--stat-end)" : "var(--accent-primary)"}; font-weight:600;">
+              ${isResting ? `⏳ Resting until ${cooldownDay}` : "✅ Ready"}
             </span>
           </div>
         `;
       }).join("");
+
+      renderActivityHeatmap();
+    }
+
+    function renderActivityHeatmap() {
+      const card = document.getElementById("activityHeatmapCard");
+      if (!card) return;
+      const history = state.player.activityHistory || {};
+      const days = [];
+      const [y, m, d] = state.daily.dayKey.split("-").map(Number);
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      let fullCount = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(y, m - 1, d - i, 12, 0, 0);
+        const key = getLocalDayKey(dt);
+        let status = history[key] || "none";
+        if (i === 0 && state.daily.coreQuests.length > 0) {
+          const allDone = state.daily.coreQuests.every(q => q.completed);
+          const anyDone = state.daily.coreQuests.some(q => q.completed);
+          if (allDone) status = "full";
+          else if (state.player.activeDebuff) status = "debuff";
+          else if (anyDone) status = "partial";
+        }
+        if (status === "full") fullCount++;
+        days.push({ label: dayNames[dt.getDay()], dayNum: dt.getDate(), status, isToday: i === 0 });
+      }
+
+      const summary = document.getElementById("heatmapStreakSummary");
+      if (summary) summary.textContent = `${fullCount} / 7 Full Days`;
+
+      const statusStyle = {
+        full: "background:var(--accent-primary); color:var(--accent-primary-fg); border-color:var(--accent-primary);",
+        partial: "background:var(--bar-stamina); color:#111827; border-color:var(--bar-stamina);",
+        debuff: "background:var(--stat-str); color:#ffffff; border-color:var(--stat-str);",
+        none: "background:var(--bg-surface-alt); color:var(--text-muted); border-color:var(--border-color);"
+      };
+      const statusIcon = { full: "✓", partial: "◐", debuff: "🤒", none: "·" };
+
+      card.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; text-align:center;">
+          ${days.map(item => `
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:0.65rem; font-weight:700; color:${item.isToday ? "var(--accent-primary)" : "var(--text-muted)"};">${item.label}</span>
+              <div style="width:100%; aspect-ratio:1/1; border-radius:8px; border:1px solid; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; ${statusStyle[item.status]}">
+                <span>${statusIcon[item.status]}</span>
+                <span style="font-size:0.6rem; opacity:0.85;">${item.dayNum}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div style="display:flex; justify-content:center; gap:12px; margin-top:10px; font-size:0.68rem; color:var(--text-muted);">
+          <span>■ Full</span>
+          <span style="color:var(--bar-stamina);">■ Partial</span>
+          <span style="color:var(--stat-str);">■ Debuff</span>
+          <span>□ Rest</span>
+        </div>
+      `;
+    }
+
+    function renderHistoryLog() {
+      const card = document.getElementById("historyLogCard");
+      if (!card) return;
+      const logs = state.player.rewardLog || [];
+      if (logs.length === 0) {
+        card.innerHTML = `<div style="text-align:center; font-size:0.8rem; color:var(--text-muted); padding:8px;">No Gold spends or completed events logged yet.</div>`;
+        return;
+      }
+      card.innerHTML = logs.map(entry => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border-color); font-size:0.82rem;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span style="font-size:1.1rem;">${entry.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.title}</div>
+              ${entry.detail ? `<div style="font-size:0.72rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.detail}</div>` : ""}
+            </div>
+          </div>
+          <span style="font-size:0.68rem; color:var(--text-muted); flex-shrink:0;">${entry.dayKey}</span>
+        </div>
+      `).join("");
     }
 
     function renderInventory() {
-      const pWrap = document.getElementById("potionsModuleWrapper");
-      pWrap.style.display = state.features.potions ? "block" : "none";
+      const potionsWrap = document.getElementById("potionsModuleWrapper");
+      potionsWrap.style.display = state.features.potions ? "block" : "none";
 
-      if (state.features.potions) {
-        const gridEl = document.getElementById("mcInventoryGrid");
-        const drawerEl = document.getElementById("mcInventoryDrawer");
-        const stmList = state.player.potions.stamina;
-        const vitList = state.player.potions.health;
-        const coupons = state.player.activeCoupons || [];
+      const grid = document.getElementById("mcInventoryGrid");
+      const drawer = document.getElementById("mcInventoryDrawer");
+      const slots = [];
 
-        const slots = [];
-        if (stmList.length > 0) {
-          slots.push({
-            key: "stm_stack",
-            kind: "stamina",
-            idx: 0,
-            icon: "⚡",
-            rarityClass: "rarity-potion",
-            label: "STM",
-            count: `×${stmList.length}`,
-            total: stmList.length
-          });
-        }
-        if (vitList.length > 0) {
-          const totalHealth = Number(vitList.reduce((acc, p) => acc + (p.amount ?? 1.0), 0).toFixed(1));
-          const hasPartial = vitList.some(p => p.amount === 0.5);
-          const countLabel = totalHealth === 0.5 ? "½" : `×${totalHealth}`;
-          slots.push({
-            key: "vit_stack",
-            kind: "health",
-            idx: hasPartial ? vitList.findIndex(p => p.amount === 0.5) : 0,
-            icon: "❤️",
-            rarityClass: "rarity-potion",
-            label: "HP",
-            count: countLabel,
-            total: totalHealth,
-            hasPartial
-          });
-        }
-        coupons.forEach((c, i) => slots.push({ key: `cp_${i}`, kind: "coupon", idx: i, icon: c.icon || "🎟️", rarityClass: `rarity-${(c.rarity || "common").toLowerCase()}`, label: (c.rarity || "C")[0], count: "×1", item: c }));
+      // Stack Stamina Potions
+      if (state.player.potions.stamina.length > 0) {
+        slots.push({
+          key: "potion_stamina",
+          icon: "⚡️",
+          count: `×${state.player.potions.stamina.length}`,
+          tag: "STM",
+          rarityClass: "rarity-potion",
+          title: state.rewardConfig.staminaName,
+          rarity: "Stamina Potion",
+          desc: "Restores +50 Stamina and lets you choose a Hidden Goal Quest or repeat a Daily Exercise.",
+          actionsHtml: `<button class="btn btn-sm btn-primary" onclick="consumeStaminaPotion(0)">⚡ Drink 1</button>`
+        });
+      }
 
-        const minSlots = Math.max(8, Math.ceil(slots.length / 4) * 4);
-        let gridHtml = slots.map(s => `
-          <div class="mc-slot ${s.rarityClass} ${selectedInventorySlot === s.key ? "selected" : ""}" onclick="selectInventorySlot('${s.key}')">
-            <span class="mc-slot-tag">${s.label}</span>
+      // Stack Health Potions
+      if (state.player.potions.health.length > 0) {
+        const totalAmt = state.player.potions.health.reduce((sum, p) => sum + (p.amount || 1), 0);
+        const firstIdx = 0;
+        const firstHalf = state.player.potions.health[firstIdx].amount === 0.5;
+        slots.push({
+          key: "potion_health",
+          icon: "❤️",
+          count: totalAmt % 1 === 0 ? `×${totalAmt}` : `${totalAmt}`,
+          tag: "HP",
+          rarityClass: "rarity-potion",
+          title: state.rewardConfig.healthName,
+          rarity: "Health Potion",
+          desc: "Restores mental capacity / HP (+30 full serving, +15 half serving).",
+          actionsHtml: `
+            <button class="btn btn-sm btn-primary" onclick="consumeHealthPotion(${firstIdx}, false)">❤️ Drink Full</button>
+            ${!firstHalf ? `<button class="btn btn-sm" onclick="consumeHealthPotion(${firstIdx}, true)">Drink Half</button>` : ""}
+          `
+        });
+      }
+
+      // Group identical coupons into stacks
+      const couponGroups = {};
+      (state.player.activeCoupons || []).forEach((c, idx) => {
+        const k = c.name;
+        if (!couponGroups[k]) couponGroups[k] = { sample: c, indices: [] };
+        couponGroups[k].indices.push(idx);
+      });
+
+      Object.values(couponGroups).forEach(group => {
+        const c = group.sample;
+        const count = group.indices.length;
+        const rClass = c.rarity === "Epic" ? "rarity-epic" : c.rarity === "Rare" ? "rarity-rare" : "rarity-common";
+        const isOuting = c.type === "outing";
+        const sellVal = c.sellValue || 10;
+        slots.push({
+          key: `coupon_${c.name}`,
+          icon: c.icon || "🎟️",
+          count: `×${count}`,
+          tag: c.rarity.slice(0, 3).toUpperCase(),
+          rarityClass: rClass,
+          title: c.name,
+          rarity: c.rarity,
+          desc: isOuting
+            ? `Equip this outing to your Quests tab as an active Special Event (+${c.vitBoost || 30} HP on completion).`
+            : `Redeem anytime to restore +${c.vitBoost || 15} HP, or sell for Gold.`,
+          actionsHtml: `
+            <button class="btn btn-sm btn-primary" onclick="useCoupon('${c.name.replace(/'/g, "\\'")}')">${isOuting ? "🎉 Equip Event" : "✨ Use / Enjoy"}</button>
+            <button class="btn btn-sm" onclick="sellCoupon('${c.name.replace(/'/g, "\\'")}', false)">Sell 1 (+${sellVal}g)</button>
+            ${count > 1 ? `<button class="btn btn-sm" onclick="sellCoupon('${c.name.replace(/'/g, "\\'")}', true)">Sell All (+${sellVal * count}g)</button>` : ""}
+          `
+        });
+      });
+
+      if (slots.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:0.8rem; color:var(--text-muted);">Your inventory pouch is empty. Complete quests to earn potions &amp; coupons!</div>`;
+        drawer.style.display = "none";
+      } else {
+        grid.innerHTML = slots.map(s => `
+          <div class="mc-slot ${s.rarityClass} ${selectedInventorySlot === s.key ? "selected" : ""}" onclick="selectInventorySlot('${s.key.replace(/'/g, "\\'")}')">
+            <span class="mc-slot-tag">${s.tag}</span>
             <span class="mc-slot-icon">${s.icon}</span>
             <span class="mc-slot-count">${s.count}</span>
           </div>
         `).join("");
 
-        for (let e = slots.length; e < minSlots; e++) {
-          gridHtml += `<div class="mc-slot" style="opacity:0.25; cursor:default;"></div>`;
-        }
-        gridEl.innerHTML = gridHtml;
-
-        const activeSlot = slots.find(s => s.key === selectedInventorySlot);
-        if (activeSlot) {
-          drawerEl.style.display = "block";
-          if (activeSlot.kind === "stamina") {
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">⚡ ${state.rewardConfig.staminaName} (×${activeSlot.total})</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Restores +50 Stamina &amp; unlocks a Hidden Goal Quest or Repeat Exercise.</div>
-              <button class="btn btn-sm btn-primary" onclick="consumeStaminaPotion(${activeSlot.idx})">Drink 1 Potion</button>
-            `;
-          } else if (activeSlot.kind === "health") {
-            const p = vitList[activeSlot.idx];
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">❤️ ${state.rewardConfig.healthName} (${activeSlot.count} total)</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Restores +${p.amount === 0.5 ? 15 : 30} Health (Mental Capacity / Mood).</div>
-              <div style="display:flex; gap:6px;">
-                ${p.amount === 1.0 ? `<button class="btn btn-sm" onclick="consumeHealthPotion(${activeSlot.idx}, true)">Drink Half (+15)</button>` : ""}
-                <button class="btn btn-sm btn-primary" onclick="consumeHealthPotion(${activeSlot.idx}, false)">Drink ${p.amount === 0.5 ? "Rest (0.5)" : "Full (1.0)"}</button>
-              </div>
-            `;
-          } else {
-            const c = activeSlot.item;
-            drawerEl.innerHTML = `
-              <div style="font-weight:700; margin-bottom:4px;">${c.icon || "🎟️"} ${c.name}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">[${c.rarity}] ${c.type === "outing" ? "Equips as an Active Special Event Quest on your main screen." : `Consumes for +${c.vitBoost || 20} Health (HP).`}</div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-primary" onclick="equipOrUseCoupon(${activeSlot.idx})">${c.type === "outing" ? "🎉 Equip Event" : "Use / Consume"}</button>
-                <button class="btn btn-sm" onclick="sellCouponForGold(${activeSlot.idx})">🪙 Sell (+${c.sellValue || 10}g)</button>
-              </div>
-            `;
-          }
+        const active = slots.find(s => s.key === selectedInventorySlot);
+        if (active) {
+          drawer.style.display = "block";
+          drawer.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>${active.icon} ${active.title}</strong>
+              <span class="tag">${active.rarity}</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:8px;">${active.desc}</div>
+            <div class="btn-group">${active.actionsHtml}</div>
+          `;
         } else {
-          drawerEl.style.display = "none";
+          drawer.style.display = "none";
         }
+      }
 
-        const stmMax = state.rewardConfig.staminaMax || 2;
-        const vitMax = state.rewardConfig.healthMax || 2;
-        document.getElementById("emergencyShopCard").innerHTML = `
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem;">Extra ${state.rewardConfig.staminaName} (${state.player.shopBuysToday.stamina}/${stmMax} today)</span>
-              <button class="btn btn-sm" onclick="buyEmergencyPotion('stamina')" ${state.player.shopBuysToday.stamina >= stmMax ? "disabled" : ""}>
-                🪙 ${state.rewardConfig.staminaCost}
-              </button>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem;">Extra ${state.rewardConfig.healthName} (${state.player.shopBuysToday.health}/${vitMax} today)</span>
-              <button class="btn btn-sm" onclick="buyEmergencyPotion('health')" ${state.player.shopBuysToday.health >= vitMax ? "disabled" : ""}>
-                🪙 ${state.rewardConfig.healthCost}
-              </button>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px dashed var(--border-color);">
-              <span style="font-size: 0.82rem;">😴 Log 20-Min Power Nap (+25 HP)</span>
-              <button class="btn btn-sm" onclick="logPowerNap()" ${state.player.napUsedToday ? "disabled" : ""}>
-                ${state.player.napUsedToday ? "Used Today" : "Log Nap"}
-              </button>
-            </div>
+      // Emergency Supply & Rest Shop
+      const shopCard = document.getElementById("emergencyShopCard");
+      const maxStm = state.rewardConfig.staminaMax || 2;
+      const maxHp = state.rewardConfig.healthMax || 2;
+      const cost = state.rewardConfig.staminaCost || 15;
+      shopCard.innerHTML = `
+        <div class="form-row">
+          <div>
+            <div class="form-label">⚡️ Buy ${state.rewardConfig.staminaName}</div>
+            <div class="form-desc">${state.player.shopBuysToday.stamina || 0} / ${maxStm} bought today</div>
+          </div>
+          <button class="btn btn-sm" onclick="buyEmergencyPotion('stamina')">${cost}g</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">❤️ Buy ${state.rewardConfig.healthName}</div>
+            <div class="form-desc">${state.player.shopBuysToday.health || 0} / ${maxHp} bought today</div>
+          </div>
+          <button class="btn btn-sm" onclick="buyEmergencyPotion('health')">${cost}g</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">😴 20-Min Power Nap</div>
+            <div class="form-desc">Restores +25 HP (once per day)</div>
+          </div>
+          <button class="btn btn-sm btn-primary" ${state.player.napUsedToday ? "disabled" : ""} onclick="logPowerNap()">${state.player.napUsedToday ? "Used" : "Rest"}</button>
+        </div>
+      `;
+
+      // Gold Wallet
+      const goldWrap = document.getElementById("goldModuleWrapper");
+      goldWrap.style.display = state.features.gold ? "block" : "none";
+      const cap = state.rewardConfig.monthlyGoldCap || 1000;
+      const earned = state.player.monthlyGoldEarned || 0;
+      document.getElementById("walletBalanceDisplay").textContent = `${state.player.goldBalance} Gold`;
+      document.getElementById("monthlyGoldCapLabel").textContent = `${earned} / ${cap} Monthly Cap`;
+      document.getElementById("monthlyGoldBar").style.width = `${Math.min(100, Math.round((earned / cap) * 100))}%`;
+
+      // Weekly Loot Box
+      const lbWrap = document.getElementById("lootboxModuleWrapper");
+      lbWrap.style.display = state.features.lootbox ? "block" : "none";
+      document.getElementById("weeklyStreakText").textContent = `${state.player.weeklyDaysCompleted} / 5 Days This Week`;
+      const lbCard = document.getElementById("lootboxCard");
+      if (state.player.lootboxReady) {
+        lbCard.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🎁</div>
+            <div style="font-weight:700; margin-bottom:8px;">Epic Weekly Chest Ready!</div>
+            <button class="btn btn-primary" onclick="openLootBox()">Open Loot Box</button>
+          </div>
+        `;
+      } else {
+        const pct = Math.min(100, Math.round((state.player.weeklyDaysCompleted / 5) * 100));
+        lbCard.innerHTML = `
+          <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Complete all Daily Core Quests on <strong>5 days</strong> to unlock a guaranteed <strong>Epic</strong> reward!</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%; background:var(--accent-secondary);"></div>
           </div>
         `;
       }
 
-      const gWrap = document.getElementById("goldModuleWrapper");
-      gWrap.style.display = state.features.gold ? "block" : "none";
-      if (state.features.gold) {
-        document.getElementById("walletBalanceDisplay").textContent = `${state.player.goldBalance} Gold`;
-        document.getElementById("monthlyGoldCapLabel").textContent = `${state.player.monthlyGoldEarned} / ${state.rewardConfig.monthlyGoldCap} Monthly Cap`;
-        const capPct = Math.min(100, (state.player.monthlyGoldEarned / state.rewardConfig.monthlyGoldCap) * 100);
-        document.getElementById("monthlyGoldBar").style.width = `${capPct}%`;
+      const histCard = document.getElementById("historyLogCard");
+      if (histCard && histCard.style.display !== "none") {
+        renderHistoryLog();
       }
+    }
 
-      const lWrap = document.getElementById("lootboxModuleWrapper");
-      lWrap.style.display = state.features.lootbox ? "block" : "none";
-      if (state.features.lootbox) {
-        document.getElementById("weeklyStreakText").textContent = `${state.player.weeklyDaysCompleted} / 5 Days This Week`;
-        document.getElementById("lootboxCard").innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <div>
-              <div style="font-weight: 700; font-size: 0.9rem;">Weekly Reward Chest</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">Complete 5 Daily Core quests in a week to unlock</div>
-            </div>
-            <button class="btn btn-primary" onclick="openLootBox()" ${!state.player.lootboxReady ? "disabled" : ""}>
-              ${state.player.lootboxReady ? "🎁 Open Chest!" : "Locked"}
-            </button>
-          </div>
-          ${state.player.activeCoupons.length > 0 ? `
-            <div style="border-top: 1px dashed var(--border-color); padding-top: 8px;">
-              <div style="font-size: 0.75rem; font-weight: 700; margin-bottom: 6px;">Active Reward Coupons:</div>
-              ${state.player.activeCoupons.map((c, idx) => `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0;">
-                  <span style="font-size: 0.8rem;">[${c.rarity}] ${c.name}</span>
-                  <button class="btn btn-sm" onclick="redeemCoupon(${idx})">Redeem</button>
-                </div>
-              `).join("")}
-            </div>
-          ` : ""}
-        `;
+    function selectInventorySlot(key) {
+      selectedInventorySlot = selectedInventorySlot === key ? null : key;
+      renderInventory();
+    }
+
+    function useCoupon(name) {
+      const idx = state.player.activeCoupons.findIndex(c => c.name === name);
+      if (idx === -1) return;
+      const c = state.player.activeCoupons.splice(idx, 1)[0];
+      selectedInventorySlot = null;
+      if (c.type === "outing") {
+        let swappedName = null;
+        if (state.player.activeEvent) {
+          swappedName = state.player.activeEvent.name;
+          state.player.activeCoupons.push({ ...state.player.activeEvent });
+        }
+        state.player.activeEvent = c;
+        saveState();
+        renderAll();
+        switchView("quests", document.querySelectorAll(".nav-item")[0]);
+        showToast(swappedName
+          ? `🔄 Swapped "${swappedName}" back to pouch & equipped "${c.name}"!`
+          : `🎉 Equipped "${c.name}" to your Quests tab!`);
+      } else {
+        const boost = c.vitBoost || 15;
+        state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+        state.player.vitality = computeCurrentVitality();
+        saveState();
+        renderAll();
+        showToast(`${c.icon || "✨"} Redeemed "${c.name}"! +${boost} HP`);
+      }
+    }
+
+    function unequipActiveEvent() {
+      const ev = state.player.activeEvent;
+      if (!ev) return;
+      state.player.activeCoupons.push({ ...ev });
+      state.player.activeEvent = null;
+      saveState();
+      renderAll();
+      showToast(`↩ Returned "${ev.name}" to your Inventory Pouch.`);
+    }
+
+    function completeActiveEvent() {
+      const ev = state.player.activeEvent;
+      if (!ev) return;
+      const boost = ev.vitBoost || 30;
+      state.player.vitalityAdjustment = (state.player.vitalityAdjustment || 0) + boost;
+      state.player.vitality = computeCurrentVitality();
+      addRewardLog(ev.icon || "🎊", `Completed Event: ${ev.name}`, `+${boost} HP`);
+      state.player.activeEvent = null;
+      saveState();
+      renderAll();
+      showToast(`🎊 Completed "${ev.name}"! +${boost} HP restored!`);
+    }
+
+    function sellCoupon(name, sellAll = false) {
+      let soldCount = 0;
+      let goldGained = 0;
+      if (sellAll) {
+        const remaining = [];
+        state.player.activeCoupons.forEach(c => {
+          if (c.name === name) {
+            soldCount += 1;
+            goldGained += c.sellValue || 10;
+          } else {
+            remaining.push(c);
+          }
+        });
+        state.player.activeCoupons = remaining;
+      } else {
+        const idx = state.player.activeCoupons.findIndex(c => c.name === name);
+        if (idx !== -1) {
+          const c = state.player.activeCoupons.splice(idx, 1)[0];
+          soldCount = 1;
+          goldGained = c.sellValue || 10;
+        }
+      }
+      if (soldCount > 0) {
+        state.player.goldBalance = (state.player.goldBalance || 0) + goldGained;
+        selectedInventorySlot = null;
+        saveState();
+        renderAll();
+        showToast(`🪙 Sold ${soldCount}× "${name}" for +${goldGained} Gold!`);
       }
     }
 
     function renderSettings() {
-      document.getElementById("settingsProfileSummary").textContent =
-        `${state.profile.name || "Adventurer"} • Wake-up ${state.profile.wakeUpTime || "06:00"}`;
-      document.getElementById("cfgWakeTime").value = state.profile.wakeUpTime || "06:00";
-
       const isFemale = state.profile.gender === "female";
-      document.getElementById("btnPeriodDebuff").style.display = isFemale ? "inline-flex" : "none";
-      document.getElementById("btnClearDebuff").style.display = state.player.activeDebuff ? "inline-flex" : "none";
+      document.getElementById("settingsProfileSummary").textContent =
+        `${state.profile.name || "Adventurer"} • Wake ${state.profile.wakeUpTime || "06:00"} • Bed ${state.profile.bedtime || "22:30"}`;
+      document.getElementById("cfgWakeTime").value = state.profile.wakeUpTime || "06:00";
+      document.getElementById("cfgBedtime").value = state.profile.bedtime || "22:30";
+      document.getElementById("cfgDistanceCap").value = state.profile.dailyDistanceCapKm || 5;
+
+      const btnPeriod = document.getElementById("btnPeriodDebuff");
+      if (btnPeriod) btnPeriod.style.display = isFemale ? "inline-flex" : "none";
+      const btnClear = document.getElementById("btnClearDebuff");
+      if (btnClear) btnClear.style.display = state.player.activeDebuff ? "inline-flex" : "none";
 
       const eq = state.profile.equipment || [];
-      document.getElementById("cfgEqPullup").checked = eq.includes("pullup_bar");
-      document.getElementById("cfgEqRings").checked = eq.includes("rings");
-      document.getElementById("cfgEqParallettes").checked = eq.includes("parallettes");
-      document.getElementById("cfgEqJumpRope").checked = eq.includes("jump_rope");
-      document.getElementById("cfgEqKettlebell").checked = eq.includes("kettlebell");
-      document.getElementById("cfgGymMember").checked = !!state.profile.gymMember;
+      const setChecked = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      setChecked("cfgEqPullup", eq.includes("pullup_bar"));
+      setChecked("cfgEqRings", eq.includes("rings"));
+      setChecked("cfgEqParallettes", eq.includes("parallettes"));
+      setChecked("cfgEqJumpRope", eq.includes("jump_rope"));
+      setChecked("cfgEqKettlebell", eq.includes("kettlebell"));
+      setChecked("cfgGymMember", !!state.profile.gymMember);
       const gDays = state.profile.gymDays || [];
       document.querySelectorAll(".cfg-gym-day").forEach(cb => {
         cb.checked = gDays.includes(parseInt(cb.value, 10));
@@ -3418,13 +4280,14 @@
         cb.checked = hobs.includes(cb.value);
       });
 
-      const goals = state.profile.goals || {};
-      document.getElementById("goalStrength").value = goals.Strength || "";
-      document.getElementById("goalEndurance").value = goals.Endurance || "";
-      document.getElementById("goalAgility").value = goals.Agility || "";
-      document.getElementById("goalPerception").value = goals.Perception || "";
-      document.getElementById("goalVitality").value = goals.Vitality || "";
-      document.getElementById("goalIntelligence").value = goals.Intelligence || "";
+      const focus = Array.isArray(state.profile.trainingFocus) && state.profile.trainingFocus.length > 0
+        ? state.profile.trainingFocus
+        : ["mobility", "calisthenics", "strength"];
+      document.querySelectorAll(".cfg-focus").forEach(cb => {
+        cb.checked = focus.includes(cb.value);
+      });
+
+      renderPersonalGoalsSettings();
 
       document.getElementById("cfgStaminaName").value = state.rewardConfig.staminaName;
       document.getElementById("cfgHealthName").value = state.rewardConfig.healthName;
@@ -3432,6 +4295,12 @@
       document.getElementById("cfgStaminaCost").value = state.rewardConfig.staminaCost;
       document.getElementById("cfgStaminaMax").value = state.rewardConfig.staminaMax || 2;
       document.getElementById("cfgHealthMax").value = state.rewardConfig.healthMax || 2;
+
+      document.getElementById("toggleSurvival").checked = state.features.survivalBars !== false;
+      document.getElementById("toggleSideQuests").checked = state.features.sideQuests !== false;
+      document.getElementById("togglePotions").checked = state.features.potions !== false;
+      document.getElementById("toggleGold").checked = state.features.gold !== false;
+      document.getElementById("toggleLootbox").checked = state.features.lootbox !== false;
     }
 
     /* ==========================================================================
@@ -3489,6 +4358,7 @@
       state.rewardConfig.healthName = healthName;
       state.rewardConfig.monthlyGoldCap = monthlyGoldCap;
       state.rewardConfig.staminaCost = staminaCost;
+      state.rewardConfig.healthCost = staminaCost;
       state.rewardConfig.staminaMax = staminaMax;
       state.rewardConfig.healthMax = healthMax;
 
@@ -3505,9 +4375,20 @@
       showToast(`⏰ Wake-up time updated to ${state.profile.wakeUpTime}`);
     }
 
-    function selectInventorySlot(key) {
-      selectedInventorySlot = selectedInventorySlot === key ? null : key;
-      renderInventory();
+    function updateBedtimeSetting(val) {
+      state.profile.bedtime = val || "22:30";
+      state.player.vitality = computeCurrentVitality();
+      saveState();
+      renderAll();
+      showToast(`🌙 Bedtime updated to ${state.profile.bedtime}`);
+    }
+
+    function updateDistanceCapSetting(val) {
+      const cap = Math.max(1, Math.min(42, parseFloat(val) || 5));
+      state.profile.dailyDistanceCapKm = cap;
+      saveState();
+      renderAll();
+      showToast(`🏃 Daily distance cap set to ${cap} km`);
     }
 
     async function hashPin(pin) {
@@ -3556,6 +4437,138 @@
       showToast("⬇️ JSON backup downloaded!");
     }
 
+    function triggerImportBackup() {
+      const input = document.getElementById("importJsonInput");
+      if (input) input.click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.player || !parsed.daily) {
+            showToast("❌ Invalid QuestLog backup file.");
+            return;
+          }
+          state = deepMerge(state, parsed);
+          saveState();
+          applyThemeAndMode();
+          renderAll();
+          showToast("✅ Backup restored successfully!");
+        } catch (err) {
+          showToast("❌ Could not read JSON file.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportExerciseCsvTemplate() {
+      const header = "id,name,family,muscle,fatigue,primarySkill,secondarySkill,tertiarySkill,baseUnit,unitLabel,staminaCost,equipmentReq,tier0,tier1,tier2,tier3";
+      const sample = "pike_pushups,Pike Push-Ups,Vertical Push,Push,2,Strength,Endurance,Perception,6,reps,22,,Wall Pike Hold,Incline Pike Push-Ups,Standard Pike Push-Ups,Elevated Pike Push-Ups";
+      const csv = `${header}\n${sample}\n`;
+      const dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "questlog_exercises_template.csv");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("📄 CSV template downloaded!");
+    }
+
+    function triggerImportCsv() {
+      const input = document.getElementById("importCsvInput");
+      if (input) input.click();
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function handleImportCsv(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const text = (e.target.result || "").replace(/\r/g, "");
+          const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+          if (lines.length < 2) {
+            showToast("❌ CSV file has no exercise rows.");
+            return;
+          }
+          const rows = lines.slice(1);
+          if (!Array.isArray(state.customExercises)) state.customExercises = [];
+          let added = 0;
+
+          rows.forEach(line => {
+            const cols = parseCsvLine(line);
+            if (cols.length < 10) return;
+            const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3] = cols;
+            if (!id || !name || !pSkill) return;
+
+            const newEx = {
+              id: id.trim(),
+              name: name.trim(),
+              family: family || "Custom",
+              muscle: muscle || "Full Body",
+              fatigue: Math.max(1, Math.min(3, parseInt(fatigue, 10) || 2)),
+              skills: [pSkill || "Strength", sSkill || "Endurance", tSkill || "Vitality"],
+              baseUnit: Math.max(1, parseFloat(baseUnit) || 8),
+              unitLabel: unitLabel || "reps",
+              staminaCost: Math.max(5, parseInt(staminaCost, 10) || 20),
+              equipmentReq: eqReq ? eqReq.split(";").map(s => s.trim()).filter(Boolean) : [],
+              tiers: [t0 || name, t1 || name, t2 || name, t3 || name]
+            };
+
+            const existingIdx = state.customExercises.findIndex(ex => ex.id === newEx.id);
+            if (existingIdx >= 0) {
+              state.customExercises[existingIdx] = newEx;
+            } else {
+              state.customExercises.push(newEx);
+            }
+            added++;
+          });
+
+          if (added > 0) {
+            saveState();
+            renderAll();
+            showToast(`📥 Imported ${added} custom exercise${added === 1 ? "" : "s"}!`);
+          } else {
+            showToast("❌ No valid exercise rows found.");
+          }
+        } catch (err) {
+          showToast("❌ Failed to parse CSV file.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
     let toastTimer;
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -3563,6 +4576,357 @@
       el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    /* ==========================================================================
+       EXERCISE / HOLD TIMER (5s Prep Countdown, Persistent & Per-Side Support)
+       ========================================================================== */
+    let timerAudioCtx = null;
+
+    function playTimerChime(type = "complete") {
+      if (!timerState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!timerAudioCtx) timerAudioCtx = new AudioCtx();
+        if (timerAudioCtx.state === "suspended") timerAudioCtx.resume();
+
+        const now = timerAudioCtx.currentTime;
+        const notes = type === "complete"
+          ? [523.25, 659.25, 783.99] // C5 -> E5 -> G5
+          : type === "interval"
+            ? [587.33, 587.33] // double D5 ping
+            : [440]; // A4 start beep
+
+        notes.forEach((freq, i) => {
+          const osc = timerAudioCtx.createOscillator();
+          const gain = timerAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(timerAudioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.3);
+        });
+      } catch (e) {
+        console.warn("Audio chime unavailable:", e);
+      }
+    }
+
+    let timerState = {
+      questIdx: null,
+      sideQuestIdx: null,
+      isOvertime: false,
+      intervalId: null,
+      mode: "idle", // "idle" | "prep" | "running" | "paused"
+      prepLeft: 5,
+      elapsedSec: 0,
+      targetSec: 60,
+      perSide: false,
+      currentSide: 1, // 1 = Left, 2 = Right
+      soundEnabled: true,
+      intervalMin: 0
+    };
+
+    function parseTargetSeconds(targetStr) {
+      if (!targetStr || typeof targetStr !== "string") return 0;
+      const m = targetStr.match(/(\d+(?:\.\d+)?)\s*(sec|secs|second|seconds|min|mins|minute|minutes|hr|hrs|hour|hours)\b/i);
+      if (!m) return 0;
+      const val = parseFloat(m[1]);
+      const unit = m[2].toLowerCase();
+      if (unit.startsWith("sec")) return Math.round(val);
+      if (unit.startsWith("min")) return Math.round(val * 60);
+      if (unit.startsWith("h")) return Math.round(val * 3600);
+      return 0;
+    }
+
+    function formatTimerSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function openExerciseTimer(index) {
+      const q = state.daily.coreQuests[index];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+
+      clearInterval(timerState.intervalId);
+      const isMin = ex.unitLabel === "min";
+      const targetSec = isMin ? Math.round(q.target * 60) : Math.round(q.target);
+      const perSide = !!ex.perSide;
+      const currentSide = perSide && q.sideDone ? 2 : 1;
+      const sideElapsed = Math.min(targetSec, Math.round((q.progress || 0) * (isMin ? 60 : 1)));
+
+      timerState = {
+        questIdx: index,
+        sideQuestIdx: null,
+        isOvertime: false,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec: sideElapsed,
+        targetSec,
+        perSide,
+        currentSide,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
+      };
+
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
+      document.getElementById("timerModalTitle").textContent = `⏱ ${ex.tiers[q.tierIdx]}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function openOvertimeTimer() {
+      const ot = state.daily.overtimeQuest;
+      if (!ot || ot.completed) return;
+
+      clearInterval(timerState.intervalId);
+      const targetMins = ot.targetMins || 15;
+      const targetSec = Math.round(targetMins * 60);
+      const elapsedSec = Math.min(targetSec, Math.round((ot.progressMins || 0) * 60));
+
+      timerState = {
+        questIdx: null,
+        sideQuestIdx: null,
+        isOvertime: true,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec,
+        targetSec,
+        perSide: false,
+        currentSide: 1,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
+      };
+
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
+      document.getElementById("timerModalTitle").textContent = `🔥 ${ot.name}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function openSideQuestTimer(index) {
+      const item = state.daily.sideQuests[index];
+      const sq = item && getAllSideQuests().find(s => s.id === item.id);
+      if (!item || !sq || item.completed) return;
+
+      const targetSec = parseTargetSeconds(sq.target);
+      if (targetSec <= 0) return;
+
+      clearInterval(timerState.intervalId);
+      const elapsedSec = Math.min(targetSec, item.elapsedSec || 0);
+
+      timerState = {
+        questIdx: null,
+        sideQuestIdx: index,
+        isOvertime: false,
+        intervalId: null,
+        mode: "idle",
+        prepLeft: 5,
+        elapsedSec,
+        targetSec,
+        perSide: false,
+        currentSide: 1,
+        soundEnabled: timerState.soundEnabled !== false,
+        intervalMin: 0
+      };
+
+      const soundToggle = document.getElementById("timerSoundToggle");
+      if (soundToggle) soundToggle.checked = timerState.soundEnabled;
+
+      const intervalWrap = document.getElementById("timerIntervalWrap");
+      const intervalSel = document.getElementById("timerIntervalSelect");
+      if (intervalWrap && intervalSel) {
+        intervalWrap.style.display = targetSec >= 180 ? "inline-flex" : "none";
+        intervalSel.value = "0";
+      }
+
+      document.getElementById("timerModalTitle").textContent = `🌿 ${sq.name}`;
+      updateTimerUi();
+      document.getElementById("exerciseTimerModal").classList.add("active");
+    }
+
+    function updateTimerUi() {
+      const badge = document.getElementById("timerSideBadge");
+      const status = document.getElementById("timerStatusText");
+      const clock = document.getElementById("timerClockDisplay");
+      const targetEl = document.getElementById("timerTargetLabel");
+      const bar = document.getElementById("timerProgressBar");
+      const btn = document.getElementById("timerStartPauseBtn");
+
+      if (timerState.perSide) {
+        badge.style.display = "inline-block";
+        badge.textContent = timerState.currentSide === 1 ? "Side 1 / 2 • Left" : "Side 2 / 2 • Right";
+      } else {
+        badge.style.display = "none";
+      }
+
+      if (timerState.mode === "prep") {
+        status.textContent = `Get ready (${timerState.perSide ? (timerState.currentSide === 1 ? "Left side" : "Right side") : "Starting"})...`;
+        clock.textContent = `${timerState.prepLeft}s`;
+        btn.textContent = "⏸ Pause";
+      } else if (timerState.mode === "running") {
+        status.textContent = "Active — timer is running";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = "⏸ Pause";
+      } else if (timerState.mode === "paused") {
+        status.textContent = "Paused — 5s countdown on Resume";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = "▶ Resume";
+      } else {
+        status.textContent = timerState.perSide && timerState.currentSide === 2
+          ? "Side 1 done! Ready for Side 2 (5s prep)"
+          : "Ready — 5s prep countdown on Start";
+        clock.textContent = formatTimerSec(timerState.targetSec - timerState.elapsedSec);
+        btn.textContent = timerState.elapsedSec > 0 ? "▶ Resume" : "▶ Start";
+      }
+
+      targetEl.textContent = `Remaining of ${formatTimerSec(timerState.targetSec)}${timerState.perSide ? " (per side)" : ""}`;
+      const pct = Math.min(100, Math.round((timerState.elapsedSec / Math.max(1, timerState.targetSec)) * 100));
+      bar.style.width = `${pct}%`;
+    }
+
+    function persistTimerProgress() {
+      if (timerState.isOvertime) {
+        const ot = state.daily.overtimeQuest;
+        if (!ot) return;
+        ot.progressMins = Math.min(ot.targetMins || 15, Number((timerState.elapsedSec / 60).toFixed(2)));
+        saveState();
+        renderAll();
+        return;
+      }
+      if (timerState.sideQuestIdx !== null) {
+        const item = state.daily.sideQuests[timerState.sideQuestIdx];
+        if (!item) return;
+        item.elapsedSec = Math.min(timerState.targetSec, timerState.elapsedSec);
+        saveState();
+        renderAll();
+        return;
+      }
+      const q = state.daily.coreQuests[timerState.questIdx];
+      const ex = q && findExerciseById(q.exerciseId);
+      if (!q || !ex) return;
+      const val = ex.unitLabel === "min"
+        ? Number((timerState.elapsedSec / 60).toFixed(2))
+        : timerState.elapsedSec;
+      if (timerState.perSide) {
+        q.sideDone = timerState.currentSide === 2;
+      }
+      q.progress = Math.min(q.target, val);
+      saveState();
+      renderAll();
+    }
+
+    function toggleExerciseTimer() {
+      if (timerState.mode === "running" || timerState.mode === "prep") {
+        clearInterval(timerState.intervalId);
+        timerState.mode = "paused";
+        persistTimerProgress();
+        updateTimerUi();
+        return;
+      }
+
+      timerState.mode = "prep";
+      timerState.prepLeft = 5;
+      updateTimerUi();
+      timerState.intervalId = setInterval(() => {
+        if (timerState.mode === "prep") {
+          timerState.prepLeft -= 1;
+          if (timerState.prepLeft <= 0) {
+            timerState.mode = "running";
+            playTimerChime("start");
+            if (navigator.vibrate) navigator.vibrate(120);
+          }
+          updateTimerUi();
+          return;
+        }
+        if (timerState.mode === "running") {
+          timerState.elapsedSec += 1;
+          persistTimerProgress();
+          updateTimerUi();
+
+          if (timerState.intervalMin > 0 && timerState.elapsedSec < timerState.targetSec) {
+            const stepSec = timerState.intervalMin * 60;
+            if (timerState.elapsedSec % stepSec === 0) {
+              playTimerChime("interval");
+              if (navigator.vibrate) navigator.vibrate(80);
+              const minsHit = Math.round(timerState.elapsedSec / 60);
+              showToast(`⏱ ${minsHit} min mark reached! Keep going or pause to rest.`);
+            }
+          }
+
+          if (timerState.elapsedSec >= timerState.targetSec) {
+            clearInterval(timerState.intervalId);
+            playTimerChime("complete");
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+
+            if (timerState.isOvertime) {
+              closeExerciseTimer(false);
+              completeOvertimeQuest();
+            } else if (timerState.sideQuestIdx !== null) {
+              const sIdx = timerState.sideQuestIdx;
+              closeExerciseTimer(false);
+              completeSideQuest(sIdx);
+            } else if (timerState.perSide && timerState.currentSide === 1) {
+              timerState.currentSide = 2;
+              timerState.elapsedSec = 0;
+              timerState.mode = "idle";
+              persistTimerProgress();
+              updateTimerUi();
+              showToast("🔁 Side 1 complete! Switch sides and press Start for Side 2.");
+            } else {
+              const idx = timerState.questIdx;
+              closeExerciseTimer(false);
+              completeCoreQuest(idx);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function resetExerciseTimer() {
+      clearInterval(timerState.intervalId);
+      timerState.mode = "idle";
+      timerState.elapsedSec = 0;
+      timerState.prepLeft = 5;
+      if (timerState.perSide) timerState.currentSide = 1;
+      persistTimerProgress();
+      updateTimerUi();
+    }
+
+    function closeExerciseTimer(saveProgress = true) {
+      clearInterval(timerState.intervalId);
+      timerState.intervalId = null;
+      if (saveProgress && (timerState.isOvertime || timerState.sideQuestIdx !== null || timerState.questIdx !== null)) {
+        persistTimerProgress();
+      }
+      document.getElementById("exerciseTimerModal").classList.remove("active");
     }
 
     init();
