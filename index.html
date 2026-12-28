@@ -2117,45 +2117,47 @@
     async function syncLiveCsvDatabases() {
       if (typeof fetch !== "function" || location.protocol === "file:") return;
       let updated = false;
+      let exCount = 0;
+      let sqCount = 0;
+      const bust = `?t=${Date.now()}`;
 
       try {
-        const res = await fetch("./questlog_exercises_master.csv", { cache: "no-cache" });
+        const res = await fetch(`./questlog_exercises_master.csv${bust}`, { cache: "no-store" });
         if (res.ok) {
           const parsed = parseExerciseCsvText(await res.text());
           if (parsed.length > 0) {
             liveExercisesCache = parsed;
+            exCount = parsed.length;
             localStorage.setItem(CACHE_EXERCISES_KEY, JSON.stringify(parsed));
             updated = true;
           }
+        } else {
+          console.warn("Exercise CSV fetch status:", res.status);
         }
-      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+      } catch (e) {
+        console.warn("Exercise CSV fetch failed:", e);
+      }
 
       try {
-        const res = await fetch("./questlog_side_quests_master.csv", { cache: "no-cache" });
+        const res = await fetch(`./questlog_side_quests_master.csv${bust}`, { cache: "no-store" });
         if (res.ok) {
           const parsed = parseSideQuestCsvText(await res.text());
           if (parsed.length > 0) {
             liveSideQuestsCache = parsed;
+            sqCount = parsed.length;
             localStorage.setItem(CACHE_SIDEQUESTS_KEY, JSON.stringify(parsed));
             updated = true;
           }
+        } else {
+          console.warn("Side quest CSV fetch status:", res.status);
         }
-      } catch (e) { /* Offline or unreachable — keep cached/baked-in DB */ }
+      } catch (e) {
+        console.warn("Side quest CSV fetch failed:", e);
+      }
 
-      if (updated) renderAll();
-    }
-
-    function addRewardLog(icon, title, detail) {
-      if (!Array.isArray(state.player.rewardLog)) state.player.rewardLog = [];
-      state.player.rewardLog.unshift({
-        id: `log_${Date.now()}_${Math.random()}`,
-        dayKey: state.daily.dayKey,
-        icon: icon || "📝",
-        title,
-        detail: detail || ""
-      });
-      if (state.player.rewardLog.length > 30) {
-        state.player.rewardLog = state.player.rewardLog.slice(0, 30);
+      if (updated) {
+        renderAll();
+        showToast(`🔄 Synced live CSV: ${exCount || getAllExercises().length} exercises, ${sqCount || getAllSideQuests().length} side quests.`);
       }
     }
 
