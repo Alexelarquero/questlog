@@ -37,7 +37,7 @@ On first launch (and anytime via **Settings → Profile & Calibration → Edit &
 * **Character Level-Up Requirement:**
   $$\text{Required XP} = \text{round}\!\left(200 + 25 \times \text{Level}^{1.45}\right)$$
 * **Skill Level-Up Requirement:** `Skill Level × 250 XP`.
-* **Bonus Sets:** At `Lv. 30+`, Core Quests unlock a **2nd set (`1.5× XP`)**; at `Lv. 60+`, a **3rd set (`2× XP`)**.
+* **Bonus Sets:** At `Lv. 40+`, Core Quests unlock a **2nd set (`1.5× XP`)**; at `Lv. 70+`, a **3rd set (`2× XP`)**.
 * **Level-Up Rewards:** Every character level-up awards **3 reward coupons** (1 Common, 1 Rare, 1 Epic).
 
 ### Exercise Volume & Tier Progression

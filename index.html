@@ -1422,32 +1422,57 @@
             <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cfg-focus" value="strength" onchange="updateTrainingFocusSettings()"> Strength &amp; Hypertrophy</label>
           </div>
         </div>
-      </div>
-
-      <div class="section-header">
-        <h2 class="section-title">🎨 Theme &amp; Appearance</h2>
-      </div>
-      <div class="card">
-        <div class="form-row">
+        <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
           <div>
-            <div class="form-label">Visual Theme</div>
-            <div class="form-desc">Also updates the dynamic app &amp; tab icon</div>
+            <div class="form-label">Home Equipment Available</div>
+            <div class="form-desc">Filter exercises to the gear you own at home</div>
           </div>
-          <select id="themeSelect" onchange="changeTheme(this.value)">
-            <option value="shadow-system">Shadow System</option>
-            <option value="cozy-valley">Cozy Valley (8-Bit)</option>
-            <option value="woodland-flora">Woodland Flora</option>
-          </select>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem;">
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="cfgEqPullup" onchange="updateEquipmentSettings()"> Pull-Up Bar</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="cfgEqRings" onchange="updateEquipmentSettings()"> Rings</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="cfgEqParallettes" onchange="updateEquipmentSettings()"> Parallettes</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="cfgEqJumpRope" onchange="updateEquipmentSettings()"> Jump Rope</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="cfgEqKettlebell" onchange="updateEquipmentSettings()"> Kettlebell / DB</label>
+          </div>
         </div>
-        <div class="form-row">
+        <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
           <div>
-            <div class="form-label">Color Mode</div>
-            <div class="form-desc">Switch between Light and Dark</div>
+            <div class="form-label">Gym Membership &amp; Days</div>
+            <div class="form-desc">Unlock full-equipment exercises on your gym days</div>
           </div>
-          <select id="modeSelect" onchange="changeMode(this.value)">
-            <option value="dark">Dark Mode</option>
-            <option value="light">Light Mode</option>
-          </select>
+          <div style="font-size: 0.78rem; width: 100%;">
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;">
+              <input type="checkbox" id="cfgGymMember" onchange="document.getElementById('cfgGymDaysWrap').style.display = this.checked ? 'flex' : 'none'; updateEquipmentSettings();">
+              I have a gym membership
+            </label>
+            <div id="cfgGymDaysWrap" style="display:none; flex-wrap:wrap; gap:10px;">
+              <label><input type="checkbox" class="cfg-gym-day" value="1" onchange="updateEquipmentSettings()"> Mon</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="2" onchange="updateEquipmentSettings()"> Tue</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="3" onchange="updateEquipmentSettings()"> Wed</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="4" onchange="updateEquipmentSettings()"> Thu</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="5" onchange="updateEquipmentSettings()"> Fri</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="6" onchange="updateEquipmentSettings()"> Sat</label>
+              <label><input type="checkbox" class="cfg-gym-day" value="0" onchange="updateEquipmentSettings()"> Sun</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+          <div>
+            <div class="form-label">Hobbies (Personalize Side Quests)</div>
+            <div class="form-desc">Choose which lifestyle &amp; craft side quests appear in your daily pool</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem;">
+            <label><input type="checkbox" class="cfg-hobby" value="reading" onchange="updateHobbySettings()"> Reading</label>
+            <label><input type="checkbox" class="cfg-hobby" value="cooking" onchange="updateHobbySettings()"> Cooking</label>
+            <label><input type="checkbox" class="cfg-hobby" value="fermentation" onchange="updateHobbySettings()"> Fermentation</label>
+            <label><input type="checkbox" class="cfg-hobby" value="crafts" onchange="updateHobbySettings()"> Crafts / Wood</label>
+            <label><input type="checkbox" class="cfg-hobby" value="strategy" onchange="updateHobbySettings()"> Strategy / Chess</label>
+            <label><input type="checkbox" class="cfg-hobby" value="art" onchange="updateHobbySettings()"> Art</label>
+            <label><input type="checkbox" class="cfg-hobby" value="music" onchange="updateHobbySettings()"> Music</label>
+            <label><input type="checkbox" class="cfg-hobby" value="outdoors" onchange="updateHobbySettings()"> Outdoors</label>
+            <label><input type="checkbox" class="cfg-hobby" value="recovery" onchange="updateHobbySettings()"> Recovery</label>
+            <label><input type="checkbox" class="cfg-hobby" value="workday" onchange="updateHobbySettings()"> Workday</label>
+          </div>
         </div>
       </div>
 
@@ -1852,10 +1877,7 @@
       { id: "sq_work_lunch", name: "Lunch with Friends / Coworkers", category: "Workday", hobby: "workday", skills: ["Vitality", "Perception", "Intelligence"], target: "1 lunch break", vitalityCost: -20, day_constraint: "Workday" },
       { id: "sq_work_walk", name: "10-Min Desk Walk", category: "Workday", hobby: "workday", skills: ["Endurance", "Vitality", "Agility"], target: "10 mins", vitalityCost: -10, day_constraint: "Workday" },
       { id: "sq_work_plant", name: "Water Office Plant / Tidy Desk", category: "Workday", hobby: "workday", skills: ["Vitality", "Perception", "Intelligence"], target: "5 mins", vitalityCost: -5, day_constraint: "Workday" },
-      { id: "sq_work_coffee", name: "Mindful Coffee / Tea Break", category: "Workday", hobby: "workday", skills: ["Vitality", "Perception", "Endurance"], target: "10 mins", vitalityCost: -10, day_constraint: "Workday" },
-      { id: "sq_deadhang", name: "Dead-Hang Mastery", category: "Mastery Drill", skills: ["Vitality", "Strength", "Endurance"], target: "60 sec total", vitalityCost: 10, unlockReq: { Strength: 2, Endurance: 2 }, day_constraint: "Any" },
-      { id: "sq_lsit", name: "Crow Pose / L-Sit Practice", category: "Mastery Drill", skills: ["Intelligence", "Strength", "Perception"], target: "45 sec total", vitalityCost: 12, unlockReq: { Strength: 3, Perception: 3 }, day_constraint: "Any" },
-      { id: "sq_handstand", name: "Handstand Wall Hold Drills", category: "Mastery Drill", skills: ["Perception", "Strength", "Intelligence"], target: "2 mins total", vitalityCost: 14, unlockReq: { Agility: 3, Perception: 3 }, day_constraint: "Any" }
+      { id: "sq_work_coffee", name: "Mindful Coffee / Tea Break", category: "Workday", hobby: "workday", skills: ["Vitality", "Perception", "Endurance"], target: "10 mins", vitalityCost: -10, day_constraint: "Workday" }
     ];
 
     const LOOT_COUPONS = [
@@ -2044,8 +2066,9 @@
       lines.slice(1).forEach(line => {
         const cols = parseCsvLine(line);
         if (cols.length < 10) return;
-        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3, unlockLevel] = cols;
+        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3, unlockLevel, sideMode] = cols;
         if (!id || !name || !pSkill) return;
+        const normSideMode = (sideMode || "").trim().toLowerCase();
         out.push({
           id: id.trim(),
           name: name.trim(),
@@ -2058,7 +2081,9 @@
           staminaCost: Math.max(5, parseInt(staminaCost, 10) || 20),
           equipmentReq: eqReq ? eqReq.split(";").map(s => s.trim()).filter(Boolean) : [],
           tiers: [t0 || name, t1 || name, t2 || name, t3 || name],
-          unlockLevel: parseInt(unlockLevel, 10) || 0
+          unlockLevel: parseInt(unlockLevel, 10) || 0,
+          sideMode: normSideMode === "perside" ? "perSide" : (normSideMode === "alternating" ? "alternating" : "none"),
+          perSide: normSideMode === "perside"
         });
       });
       return out;
@@ -2306,6 +2331,17 @@
         target = Math.min(target, 15);
       }
       if (hasDebuff) target = Math.max(1, Math.round(target * 0.6));
+
+      const sideMode = ex.sideMode || (ex.perSide ? "perSide" : "none");
+      if (sideMode === "alternating" && ex.unitLabel === "reps") {
+        // Round up to an even number so both sides get equal reps
+        if (target % 2 !== 0) target += 1;
+      } else if (sideMode === "perSide") {
+        // Round total to an even number, then halve per side so Side 1 + Side 2 = full calculated total
+        const evenTotal = target % 2 !== 0 ? target + 1 : target;
+        target = Math.max(1, Math.round(evenTotal / 2));
+      }
+
       return target;
     }
 
@@ -2766,20 +2802,26 @@
       showToast("🎯 Training focus updated! Reroll or generate next day to apply.");
     }
 
-    function applyDebuff(type, days) {
-      const [y, m, d] = state.daily.dayKey.split("-").map(Number);
-      const expDate = new Date(y, m - 1, d + days, 12, 0, 0);
-      state.player.activeDebuff = {
-        type: type,
-        days: days,
-        expiresDayKey: getLocalDayKey(expDate)
-      };
-      generateDailyQuests();
+    function updateEquipmentSettings() {
+      const eq = [];
+      if (document.getElementById("cfgEqPullup")?.checked) eq.push("pullup_bar");
+      if (document.getElementById("cfgEqRings")?.checked) eq.push("rings");
+      if (document.getElementById("cfgEqParallettes")?.checked) eq.push("parallettes");
+      if (document.getElementById("cfgEqJumpRope")?.checked) eq.push("jump_rope");
+      if (document.getElementById("cfgEqKettlebell")?.checked) eq.push("kettlebell");
+      state.profile.equipment = eq;
+      state.profile.gymMember = !!document.getElementById("cfgGymMember")?.checked;
+      state.profile.gymDays = Array.from(document.querySelectorAll(".cfg-gym-day:checked")).map(cb => parseInt(cb.value, 10));
       saveState();
       renderAll();
-      showToast(type === "sick"
-        ? `🤒 Sick debuff active (${days} days): targets eased to 60%.`
-        : `🩸 Period debuff active (${days} days): targets eased to 60%.`);
+      showToast("🏋️ Equipment & gym days updated!");
+    }
+
+    function updateHobbySettings() {
+      const selected = Array.from(document.querySelectorAll(".cfg-hobby:checked")).map(cb => cb.value);
+      state.profile.hobbies = selected.length > 0 ? selected : ["reading", "cooking", "recovery"];
+      saveState();
+      showToast("🎯 Hobby preferences saved! Refresh Side Quests to apply.");
     }
 
     function clearDebuff() {
@@ -3733,7 +3775,7 @@
       const doneCount = state.daily.coreQuests.filter(q => q.completed).length;
       document.getElementById("coreProgressSummary").textContent = `${doneCount} / ${state.daily.coreQuests.length} Done`;
 
-      const maxSets = state.player.level >= 60 ? 3 : state.player.level >= 30 ? 2 : 1;
+      const maxSets = state.player.level >= 70 ? 3 : state.player.level >= 40 ? 2 : 1;
 
       coreContainer.innerHTML = state.daily.coreQuests.map((q, idx) => {
         const ex = findExerciseById(q.exerciseId);
@@ -3790,9 +3832,9 @@
                 </div>
               </div>
               <div style="display:flex; gap:4px;">
-                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Step down">⬇</button>
-                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Step up">⬆</button>
-                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll">🎲</button>
+                <button class="btn btn-sm" onclick="stepDownTier(${idx})" title="Step down" ${q.completed ? "disabled" : ""}>⬇</button>
+                <button class="btn btn-sm" onclick="stepUpTier(${idx})" title="Step up" ${q.completed ? "disabled" : ""}>⬆</button>
+                <button class="btn btn-sm" onclick="rerollCoreQuest(${idx})" title="Reroll" ${q.completed ? "disabled" : ""}>🎲</button>
               </div>
             </div>
             <div class="quest-progress-row">
@@ -4380,6 +4422,26 @@
         : ["mobility", "calisthenics", "strength"];
       document.querySelectorAll(".cfg-focus").forEach(cb => {
         cb.checked = focus.includes(cb.value);
+      });
+
+      const eq = state.profile.equipment || [];
+      const setChecked = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      setChecked("cfgEqPullup", eq.includes("pullup_bar"));
+      setChecked("cfgEqRings", eq.includes("rings"));
+      setChecked("cfgEqParallettes", eq.includes("parallettes"));
+      setChecked("cfgEqJumpRope", eq.includes("jump_rope"));
+      setChecked("cfgEqKettlebell", eq.includes("kettlebell"));
+      setChecked("cfgGymMember", !!state.profile.gymMember);
+      const gymDaysWrap = document.getElementById("cfgGymDaysWrap");
+      if (gymDaysWrap) gymDaysWrap.style.display = state.profile.gymMember ? "flex" : "none";
+      const gDays = state.profile.gymDays || [];
+      document.querySelectorAll(".cfg-gym-day").forEach(cb => {
+        cb.checked = gDays.includes(parseInt(cb.value, 10));
+      });
+
+      const hobs = state.profile.hobbies || [];
+      document.querySelectorAll(".cfg-hobby").forEach(cb => {
+        cb.checked = hobs.includes(cb.value);
       });
 
       renderPersonalGoalsSettings();
