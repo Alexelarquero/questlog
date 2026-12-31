@@ -2063,12 +2063,20 @@
       const lines = (text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
       if (lines.length < 2) return [];
       const out = [];
+      const normMode = (val) => {
+        const s = (val || "").trim().toLowerCase();
+        if (s === "perside") return "perSide";
+        if (s === "alternating") return "alternating";
+        if (s === "none") return "none";
+        return "";
+      };
       lines.slice(1).forEach(line => {
         const cols = parseCsvLine(line);
         if (cols.length < 10) return;
-        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3, unlockLevel, sideMode] = cols;
+        const [id, name, family, muscle, fatigue, pSkill, sSkill, tSkill, baseUnit, unitLabel, staminaCost, eqReq, t0, t1, t2, t3, unlockLevel, sideMode, smT0, smT1, smT2, smT3] = cols;
         if (!id || !name || !pSkill) return;
-        const normSideMode = (sideMode || "").trim().toLowerCase();
+        const baseSideMode = normMode(sideMode) || "none";
+        const sideModeByTier = [normMode(smT0), normMode(smT1), normMode(smT2), normMode(smT3)];
         out.push({
           id: id.trim(),
           name: name.trim(),
@@ -2082,11 +2090,20 @@
           equipmentReq: eqReq ? eqReq.split(";").map(s => s.trim()).filter(Boolean) : [],
           tiers: [t0 || name, t1 || name, t2 || name, t3 || name],
           unlockLevel: parseInt(unlockLevel, 10) || 0,
-          sideMode: normSideMode === "perside" ? "perSide" : (normSideMode === "alternating" ? "alternating" : "none"),
-          perSide: normSideMode === "perside"
+          sideMode: baseSideMode,
+          sideModeByTier,
+          perSide: baseSideMode === "perSide"
         });
       });
       return out;
+    }
+
+    function getEffectiveSideMode(ex, tierIdx) {
+      if (!ex) return "none";
+      if (Array.isArray(ex.sideModeByTier) && ex.sideModeByTier[tierIdx]) {
+        return ex.sideModeByTier[tierIdx];
+      }
+      return ex.sideMode || (ex.perSide ? "perSide" : "none");
     }
 
     function parseSideQuestCsvText(text) {
@@ -2305,7 +2322,7 @@
       return Math.min(maxHp, Math.max(0, rawHp));
     }
 
-    function computeScaledTarget(ex, skillLv, hasDebuff = false) {
+    function computeScaledTarget(ex, skillLv, hasDebuff = false, tierIdx = 0) {
       const lv = Math.max(1, Math.min(100, skillLv || 1));
       if (ex.id === "running") {
         const cap = Math.max(1, Number(state.profile.dailyDistanceCapKm) || 5);
@@ -2332,7 +2349,7 @@
       }
       if (hasDebuff) target = Math.max(1, Math.round(target * 0.6));
 
-      const sideMode = ex.sideMode || (ex.perSide ? "perSide" : "none");
+      const sideMode = getEffectiveSideMode(ex, tierIdx);
       if (sideMode === "alternating" && ex.unitLabel === "reps") {
         // Round up to an even number so both sides get equal reps
         if (target % 2 !== 0) target += 1;
@@ -3056,7 +3073,7 @@
         if (hasDebuff && tierIdx > 0) tierIdx = Math.max(0, tierIdx - 1);
 
         const skillLv = state.player.skills[attr].level;
-        const target = computeScaledTarget(chosen, skillLv, hasDebuff);
+        const target = computeScaledTarget(chosen, skillLv, hasDebuff, tierIdx);
 
         quests.push({
           uid: attr + "_" + chosen.id,
@@ -3088,7 +3105,7 @@
       let tierIdx = state.player.exerciseTiers[chosen.id] ?? 2;
       if (state.player.activeDebuff && tierIdx > 0) tierIdx = Math.max(0, tierIdx - 1);
       const skillLv = state.player.skills[attr].level;
-      const target = computeScaledTarget(chosen, skillLv, !!state.player.activeDebuff);
+      const target = computeScaledTarget(chosen, skillLv, !!state.player.activeDebuff, tierIdx);
 
       state.daily.coreQuests[index] = {
         uid: attr + "_" + chosen.id,
@@ -3115,6 +3132,10 @@
       q.tierIdx -= 1;
       state.player.exerciseTiers[q.exerciseId] = q.tierIdx;
       const ex = findExerciseById(q.exerciseId);
+      const skillLv = state.player.skills[q.primaryAttr].level;
+      q.target = computeScaledTarget(ex, skillLv, !!state.player.activeDebuff, q.tierIdx);
+      q.progress = Math.min(q.progress, q.target);
+      q.sideDone = false;
       saveState();
       renderAll();
       showToast(`⬇️ Stepped down to ${ex.tiers[q.tierIdx]}`);
@@ -3129,6 +3150,10 @@
       }
       q.tierIdx += 1;
       state.player.exerciseTiers[q.exerciseId] = q.tierIdx;
+      const skillLv = state.player.skills[q.primaryAttr].level;
+      q.target = computeScaledTarget(ex, skillLv, !!state.player.activeDebuff, q.tierIdx);
+      q.progress = Math.min(q.progress, q.target);
+      q.sideDone = false;
       saveState();
       renderAll();
       showToast(`⬆️ Upgraded to ${ex.tiers[q.tierIdx]}!`);
@@ -3783,7 +3808,7 @@
         const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
         const tagClass = `tag-${q.primaryAttr.slice(0, 3).toLowerCase()}`;
         const doneSets = q.setsDone || (q.completed ? 1 : 0);
-
+        const isPerSide = getEffectiveSideMode(ex, q.tierIdx) === "perSide";
         let actionBtns = "";
         if (!q.completed) {
           if (ex.unitLabel !== "min" && ex.unitLabel !== "sec") {
@@ -3796,7 +3821,7 @@
               actionBtns += `<button class="btn btn-sm" onclick="addQuestProgress(${idx}, 2)">+2</button>`;
             }
           }
-          if (ex.perSide && !q.sideDone) {
+          if (isPerSide && !q.sideDone) {
             actionBtns += `<button class="btn btn-sm btn-primary" onclick="completeQuestSide(${idx})">Side 1 Done</button>`;
           } else {
             actionBtns += `<button class="btn btn-sm btn-primary" onclick="addQuestProgress(${idx}, ${q.target})">Complete</button>`;
@@ -3826,7 +3851,7 @@
                   <span class="tag">Tier ${q.tierIdx}</span>
                   <span class="tag">${ex.muscle}</span>
                   ${eqLabel ? `<span class="tag">🏋️ ${eqLabel}</span>` : ""}
-                  ${ex.perSide ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${q.sideDone ? "Side 2/2 (Right)" : "Side 1/2 (Left)"}</span>` : ""}
+                  ${isPerSide ? `<span class="tag" style="border-color:var(--accent-primary); color:var(--accent-primary);">${q.sideDone ? "Side 2/2 (Right)" : "Side 1/2 (Left)"}</span>` : ""}
                   ${state.features.survivalBars ? `<span class="tag">-${ex.staminaCost} STM</span>` : ""}
                   ${maxSets > 1 ? `<span class="tag">Set ${doneSets}/${maxSets}</span>` : ""}
                 </div>
@@ -4817,7 +4842,7 @@
       clearInterval(timerState.intervalId);
       const isMin = ex.unitLabel === "min";
       const targetSec = isMin ? Math.round(q.target * 60) : Math.round(q.target);
-      const perSide = !!ex.perSide;
+      const perSide = getEffectiveSideMode(ex, q.tierIdx) === "perSide";
       const currentSide = perSide && q.sideDone ? 2 : 1;
       const sideElapsed = Math.min(targetSec, Math.round((q.progress || 0) * (isMin ? 60 : 1)));
 

@@ -1,61 +1,61 @@
-id,name,family,muscle,fatigue,primarySkill,secondarySkill,tertiarySkill,baseUnit,unitLabel,staminaCost,equipmentReq,tier0,tier1,tier2,tier3,unlockLevel,sideMode
-pushups,Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Vitality,10,reps,22,,Wall Push-Ups,Incline / Knee Push-Ups,Standard Push-Ups,Diamond / Archer Push-Ups,0,none
-pushups_tempo,Slow Tempo Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Perception,6,reps,22,,3s Negative Knee Push-Ups,3s Eccentric Push-Ups,3-1-3 Tempo Push-Ups,5-2-1 Tempo Push-Ups,10,none
-pushups_elevated,Elevated / Decline Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Vitality,8,reps,24,,Incline Push-Ups,Low-Elevation Feet Push-Ups,Chair-Decline Push-Ups,Deficit / Weighted Decline Push-Ups,15,none
-pushups_plyo,Explosive / Clap Push-Ups,Plyometric Push,Push,3,Agility,Strength,Endurance,6,reps,26,,Explosive Incline Push-Ups,Power Hand-Release Push-Ups,Clap Push-Ups,Triple-Clap / Superman Push-Ups,25,none
-pullups,Pull-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,5,reps,25,pullup_bar,Scapular Pulls,Band-Assisted / Negative Pull-Ups,Standard Pull-Ups,Archer Pull-Ups,0,none
-pullups_tempo,Slow Tempo Pull-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,4,reps,26,pullup_bar,Negative Chin-Over-Bar,3s Eccentric Pull-Ups,3-1-3 Tempo Pull-Ups,Slow Pull-Up + Top Hold,15,none
-pullups_explosive,Explosive / High Pull-Ups,Explosive Pull,Pull,3,Strength,Agility,Endurance,3,reps,28,pullup_bar,Fast Banded Pull-Ups,Chest-to-Bar Pull-Ups,High Stomach-to-Bar Pull-Ups,Clap Pull-Ups,30,none
-chinups,Chin-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,5,reps,25,pullup_bar,Isometric Chin Hold (Top),Negative Chin-Ups,Strict Chin-Ups,Weighted / Commando Chin-Ups,0,none
-chinups_explosive,Explosive / High Chin-Ups,Explosive Pull,Pull,3,Strength,Agility,Endurance,4,reps,27,pullup_bar,Fast Negative Chin-Ups,Slow-Pause Chin-Ups,Chest-to-Bar Chin-Ups,High Explosive Chin-Ups,20,none
-l_hang,L-Hang Hold,Grip & Core,Core,2,Endurance,Strength,Vitality,20,sec,18,pullup_bar,Passive Dead-Hang,Active Tuck Hang,One-Leg Extended L-Hang,Strict L-Hang,10,none
-l_hang_pullups,L-Hang Pull-Ups,Core & Vertical Pull,Pull,3,Strength,Endurance,Perception,3,reps,28,pullup_bar,Tuck Hang Pull-Ups,Alternating Single-Leg L-Pull-Ups,L-Sit Pull-Ups,Weighted L-Sit Pull-Ups,35,none
-lat_pulldowns,Lat Pulldowns,Vertical Pull,Pull,2,Strength,Endurance,Vitality,10,reps,20,gym;bands,Light Band Pulldowns,Single-Arm Kneeling Pulldown,Wide-Grip Lat Pulldown,Heavy Close-Grip Pulldown,0,none
-bench_press,Bench Press,Horizontal Push,Push,3,Strength,Endurance,Vitality,8,reps,26,gym;kettlebell,Floor DB Press,Incline DB Press,Standard Barbell Bench Press,Pause Barbell Bench Press,0,none
-rows,Inverted Rows,Horizontal Pull,Pull,2,Strength,Endurance,Vitality,8,reps,20,,Doorframe / Towel Rows,High-Incline Table Rows,Flat Inverted Rows,Single-Arm Rows,0,perSide
-dips,Dips,Vertical Push,Push,3,Strength,Endurance,Vitality,6,reps,24,rings;parallettes,Bench Dips (Knees Bent),Bench Dips (Legs Straight),Parallel Bar / Chair Dips,Ring / Korean Dips,0,none
-squats,Squats,Squat Pattern,Legs,2,Strength,Endurance,Vitality,10,reps,20,,Chair-Assisted Squats,Bodyweight Squats,Goblet / Split Squats,Cossack / Pistol Squats,0,none
-lunges,Lunges,Unilateral Squat,Legs,2,Strength,Agility,Perception,10,reps,20,,Assisted Reverse Lunges,Alternating Reverse Lunges,Walking Lunges,Bulgarian Split / Jump Lunges,0,perSide
-step_ups,Step-Ups,Unilateral Squat,Legs,2,Strength,Endurance,Perception,10,reps,18,,Low Step-Ups,Knee-Height Step-Ups,Weighted Step-Ups,Explosive Step-Up to Knee Drive,0,perSide
-calf_raises,Calf Raises,Lower Leg,Legs,1,Endurance,Strength,Agility,15,reps,12,,Seated Calf Raises,Double-Leg Standing Calf Raises,Single-Leg Calf Raises,Deficit Weighted Single-Leg Raises,0,perSide
-hinges,Hinges / RDLs,Hinge Pattern,Legs,2,Strength,Perception,Vitality,10,reps,20,,Glute Bridges,Bodyweight Good Mornings,Single-Leg RDLs,Nordic Hamstring Curls,0,none
-farmer_carries,Farmer Carries,Loaded Carry,Full Body,2,Endurance,Strength,Vitality,1,min,20,kettlebell,Light Suitcase Carry,Two-Hand Moderate Carry,Heavy Farmer Carry,Single-Arm Overhead Waiter Carry,0,none
-kettlebell_swings,Kettlebell / DB Swings,Hinge Power,Legs,2,Strength,Endurance,Agility,12,reps,22,kettlebell,Bodyweight Hinge Drill,Light Two-Hand Swing,Standard Two-Hand Swing,Single-Arm Swing,0,none
-kb_uppercuts,KB / DB Uppercuts,Rotational Power,Push,2,Agility,Strength,Endurance,10,reps,20,kettlebell,Shadow Uppercuts,Light DB Uppercuts,Rhythmic KB Uppercuts,Explosive Pivot Uppercuts,0,alternating
-band_work,Resistance Band Work,Joint Prep & Pull,Pull,1,Vitality,Strength,Endurance,15,reps,12,bands,Band Pull-Aparts,Face Pulls & External Rotations,Banded Good Mornings / Dislocates,Banded Thrusters / Pallof Press,0,none
-running,Running,Locomotion,Full Body,2,Endurance,Agility,Vitality,1,km,25,,Brisk Walk (1.5x dist),Walk-Jog Intervals,Steady Pace Run,Tempo / Hill Run,0,none
-planks,Plank / Hollow Hold,Anti-Extension,Core,1,Endurance,Strength,Vitality,20,sec,18,,Dead Bugs / Bird-Dogs,Incline Plank,Standard Floor Plank,Hollow Body Hold,0,none
-dynamic_planks,Dynamic Planks (Up-Downs),Core Stability,Core,2,Endurance,Strength,Agility,8,reps,20,,Knee Elbow-to-Hand Plank,Standard Commandos (Up-Downs),Weighted / Tempo Up-Downs,Single-Arm Shift Dynamic Plank,5,alternating
-side_plank,Side Plank,Anti-Lateral Flexion,Core,1,Endurance,Strength,Perception,20,sec,15,,Knee Side Plank,Standard Side Plank,Side Plank w/ Leg Lift,Star Side Plank,0,perSide
-dead_bug,Dead Bug,Core Control,Core,1,Perception,Vitality,Endurance,10,reps,12,,Heel Slides (Supine),Bent-Knee Dead Bugs,Straight-Leg Dead Bugs,Weighted / Banded Dead Bugs,0,alternating
-pelvic_tilts,Pelvic Tilts,Core Activation,Core,1,Vitality,Perception,Endurance,12,reps,10,,Supine Pelvic Tilts,Bridge w/ Pelvic Tuck,Posterior Tilt Hold,Hollow-Rock Prep,0,none
-heel_taps,Heel Taps,Oblique Endurance,Core,1,Endurance,Vitality,Perception,20,reps,12,,Alternating Slow Heel Taps,Standard Heel Taps,Tempo Reach Heel Taps,Weighted Heel Taps,0,alternating
-russian_twists,Russian Twists,Rotational Core,Core,1,Endurance,Agility,Strength,16,reps,16,,Feet-Down Russian Twists,Heels-Elevated Twists,Weighted Russian Twists,Medicine Ball / KB Power Twists,0,alternating
-leg_circles,Leg Circles,Hip & Core Control,Core,1,Perception,Vitality,Agility,10,reps,12,,Bent-Knee Hip Circles,Small Supine Leg Circles,Full-ROM Leg Circles,Hanging Leg Circles,0,perSide
-spine_twist_supine,Supine Spine Twist,Mobility,Core,1,Vitality,Perception,Agility,30,sec,8,,Knee-Fold Side Twist,Bent-Knee Supine Twist,Cross-Leg Eagle Twist,Extended-Leg Supine Twist,0,perSide
-hip_openers,Hip Openers,Mobility,Legs,1,Vitality,Agility,Perception,1,min,10,,90/90 Seated Switches,Deep Squat Pry,Frog Stretch / Couch Stretch,Cossack Flow & Lizard Lunge,0,none
-situps_progression,Roll-Ups / Crunches / Sit-Ups,Spinal Flexion,Core,1,Endurance,Strength,Vitality,12,reps,15,,Crunches,Pilates Roll-Ups,Full Sit-Ups,Weighted / Decline Sit-Ups,0,none
-leg_raises,Leg Raises (Ground to Hang),Anterior Core,Core,2,Strength,Endurance,Perception,8,reps,20,,Lying Bent-Knee Raises,Straight-Leg Floor Raises,Hanging Knee Raises,Strict Toes-to-Bar,0,none
-windshield_wipers,Pendulum / Windshield Wipers,Rotational Strength,Core,3,Strength,Perception,Agility,6,reps,24,pullup_bar,Floor Bent-Knee Wipers,Floor Straight-Leg Wipers,Hanging Tuck Wipers,Strict Hanging Windshield Wipers,30,alternating
-dragon_flags,Dragon Flags,Anti-Extension Mastery,Core,3,Strength,Endurance,Perception,4,reps,28,,Candle Hold / Tuck Lower,Single-Leg Dragon Flag Negative,Full Dragon Flag Negatives,Strict Full Dragon Flags,40,perSide
-mountain_climbers,Mountain Climbers,Dynamic Core Cardio,Full Body,2,Endurance,Agility,Strength,20,reps,18,,Slow Knee-to-Chest Climbers,Standard Mountain Climbers,Cross-Body Mountain Climbers,Explosive Sprint Climbers,0,alternating
-burpees,Burpees,Full Body Conditioning,Full Body,3,Endurance,Agility,Vitality,6,reps,25,,Step-Back Half Burpees,No-Pushup Burpees,Standard Burpees,Chest-to-Floor Tuck Burpees,0,none
-jack_pushups,Jack Push-Ups,Dynamic Push,Push,2,Endurance,Agility,Strength,8,reps,22,,Incline Plank Jacks,Floor Plank Jacks,Jack Push-Ups,Plyo Clap Jack Push-Ups,0,none
-shadow_boxing,Shadow Boxing,Combat Flow,Full Body,1,Agility,Perception,Endurance,1,min,18,,Slow Form & Footwork,1-2 Jab-Cross Rhythm,Freestyle Shadow Boxing,Weighted / High-Tempo Rounds,0,none
-jump_rope,Jump Rope,Footwork Cardio,Full Body,2,Agility,Endurance,Perception,1,min,20,jump_rope,Invisible Rope Toe Taps,Basic Bounce Singles,Alternating Boxer Step,Double-Unders,0,none
-skater_hops,Skater Hops,Lateral Plyo,Legs,2,Agility,Perception,Endurance,12,reps,20,,Lateral Step-Overs,Low Skater Hops,Full Lateral Skater Hops,Single-Leg Stick & Bound,0,alternating
-heisman,1-2-3 Heisman,Footwork Rhythm,Legs,1,Agility,Perception,Endurance,12,reps,18,,Marching 1-2-3 Hold,Light Bounce 1-2-3,Fast 1-2-3 Heisman,High-Knee Sprint Heisman,0,alternating
-stance_switches,Rapid Stance / Side Switches,Reactive Footwork,CNS,1,Agility,Perception,Intelligence,15,reps,16,,Step Side Switches,Half-Speed Switch Hops,Rapid Stance Switches,180° Rotational Switches,0,alternating
-touchdowns,Side-to-Side Touchdowns,Level Change,Legs,2,Agility,Endurance,Perception,12,reps,20,,Side Step-Squat Reach,Hop Touchdowns,Fast Side-to-Side Touchdowns,Explosive Jump Touchdowns,0,alternating
-leg_swing_touchdowns,Leg Swing Touchdowns,Dynamic Balance,Legs,1,Agility,Perception,Vitality,10,reps,15,,Supported Leg Swings,Standing Front-Back Touchdowns,Dynamic Kick-to-Hand Swings,Explosive Switch Touchdowns,0,alternating
-jack_switches,Jack Jump Switches,Split Plyo,Legs,2,Endurance,Agility,Perception,14,reps,20,,Low-Impact Step Jacks,Standard Jumping Jacks,Jack Jump Switches,Split-Lunge Switch Jacks,0,alternating
-single_leg_balance,Eyes-Closed Single-Leg Balance,Proprioception,CNS,1,Perception,Agility,Intelligence,20,sec,12,,Eyes-Open Single Leg,Eyes-Open Head Turns,Eyes-Closed Single Leg,Eyes-Closed Cushion / Pad,0,perSide
-animal_flow,Animal Flow & Crawl Variants,Motor Control,CNS,1,Perception,Agility,Intelligence,1,min,16,,Static Beast Hold,Bear Crawl & Crab Walk,Crab-to-Beast Transitions,Lizard Crawl & Ape Flow,0,none
-turkish_getup,Turkish Get-Up,Spatial Integration,Full Body,2,Perception,Strength,Intelligence,3,reps,18,,Half Get-Up (No Weight),Shoe-Balanced Get-Up,Full Bodyweight Get-Up,Kettlebell Turkish Get-Up,0,perSide
-dead_hang,Dead-Hang Mastery,Grip & Decompression,Pull,1,Strength,Endurance,Vitality,30,sec,10,pullup_bar,Assisted Foot-Supported Hang,Two-Arm Passive Dead-Hang,Active Scapular Hang,Single-Arm Dead-Hang,0,none
-frogstand,Frogstand (Crow Pose),Balance & Bent-Arm,Push,2,Perception,Strength,Agility,15,sec,16,parallettes,Wrist Prep & Squat Lean,Assisted Toe-Tap Frogstand,Free Frogstand / Crow Pose,Straight-Arm Crane Hold,10,none
-l_sit_v_sit,L-Sit to V-Sit Progression,Compression & Push,Core,2,Strength,Perception,Endurance,15,sec,20,parallettes,Floor / Parallettes Tuck Sit,One-Leg Extended L-Sit,Full L-Sit (Floor / Parallettes),V-Sit Hold,20,none
-handstand_hold,Handstand Drills,Overhead Inversion,Push,2,Perception,Strength,Agility,30,sec,14,,Pike Hold (Feet on Floor),Elevated Pike Hold,Chest-to-Wall Handstand,Free-Standing Handstand Practice,15,none
-planche,Planche Progression,Straight-Arm Strength,Push,3,Strength,Perception,Endurance,15,sec,28,parallettes,Planche Lean,Tuck Planche,Advanced Tuck / Straddle Planche,Full Planche,45,none
-front_lever,Front Lever Progression,Straight-Arm Pull,Pull,3,Strength,Endurance,Perception,15,sec,28,pullup_bar,Tuck Front Lever,Advanced Tuck Front Lever,Straddle / One-Leg Front Lever,Full Front Lever,45,none
-muscle_up,Bar Muscle-Up,Explosive Pull-Push,Pull,3,Strength,Agility,Endurance,2,reps,28,pullup_bar,High Pull-Ups & Straight-Bar Dips,Explosive Chest-to-Bar,Banded Muscle-Up Transitions,Strict Bar Muscle-Up,50,none
+id,name,family,muscle,fatigue,primarySkill,secondarySkill,tertiarySkill,baseUnit,unitLabel,staminaCost,equipmentReq,tier0,tier1,tier2,tier3,unlockLevel,sideMode,sideModeT0,sideModeT1,sideModeT2,sideModeT3
+pushups,Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Vitality,10,reps,22,,Wall Push-Ups,Incline / Knee Push-Ups,Standard Push-Ups,Diamond / Archer Push-Ups,0,none,,,,
+pushups_tempo,Slow Tempo Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Perception,6,reps,22,,3s Negative Knee Push-Ups,3s Eccentric Push-Ups,3-1-3 Tempo Push-Ups,5-2-1 Tempo Push-Ups,10,none,,,,
+pushups_elevated,Elevated / Decline Push-Ups,Horizontal Push,Push,2,Strength,Endurance,Vitality,8,reps,24,,Incline Push-Ups,Low-Elevation Feet Push-Ups,Chair-Decline Push-Ups,Deficit / Weighted Decline Push-Ups,15,none,,,,
+pushups_plyo,Explosive / Clap Push-Ups,Plyometric Push,Push,3,Agility,Strength,Endurance,6,reps,26,,Explosive Incline Push-Ups,Power Hand-Release Push-Ups,Clap Push-Ups,Triple-Clap / Superman Push-Ups,25,none,,,,
+pullups,Pull-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,5,reps,25,pullup_bar,Scapular Pulls,Band-Assisted / Negative Pull-Ups,Standard Pull-Ups,Archer Pull-Ups,0,none,,,,
+pullups_tempo,Slow Tempo Pull-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,4,reps,26,pullup_bar,Negative Chin-Over-Bar,3s Eccentric Pull-Ups,3-1-3 Tempo Pull-Ups,Slow Pull-Up + Top Hold,15,none,,,,
+pullups_explosive,Explosive / High Pull-Ups,Explosive Pull,Pull,3,Strength,Agility,Endurance,3,reps,28,pullup_bar,Fast Banded Pull-Ups,Chest-to-Bar Pull-Ups,High Stomach-to-Bar Pull-Ups,Clap Pull-Ups,30,none,,,,
+chinups,Chin-Ups,Vertical Pull,Pull,3,Strength,Endurance,Vitality,5,reps,25,pullup_bar,Isometric Chin Hold (Top),Negative Chin-Ups,Strict Chin-Ups,Weighted / Commando Chin-Ups,0,none,,,,
+chinups_explosive,Explosive / High Chin-Ups,Explosive Pull,Pull,3,Strength,Agility,Endurance,4,reps,27,pullup_bar,Fast Negative Chin-Ups,Slow-Pause Chin-Ups,Chest-to-Bar Chin-Ups,High Explosive Chin-Ups,20,none,,,,
+l_hang,L-Hang Hold,Grip & Core,Core,2,Endurance,Strength,Vitality,20,sec,18,pullup_bar,Passive Dead-Hang,Active Tuck Hang,One-Leg Extended L-Hang,Strict L-Hang,10,none,,,,
+l_hang_pullups,L-Hang Pull-Ups,Core & Vertical Pull,Pull,3,Strength,Endurance,Perception,3,reps,28,pullup_bar,Tuck Hang Pull-Ups,Alternating Single-Leg L-Pull-Ups,L-Sit Pull-Ups,Weighted L-Sit Pull-Ups,35,none,,alternating,,
+lat_pulldowns,Lat Pulldowns,Vertical Pull,Pull,2,Strength,Endurance,Vitality,10,reps,20,gym;bands,Light Band Pulldowns,Single-Arm Kneeling Pulldown,Wide-Grip Lat Pulldown,Heavy Close-Grip Pulldown,0,none,,perSide,,
+bench_press,Bench Press,Horizontal Push,Push,3,Strength,Endurance,Vitality,8,reps,26,gym;kettlebell,Floor DB Press,Incline DB Press,Standard Barbell Bench Press,Pause Barbell Bench Press,0,none,,,,
+rows,Inverted Rows,Horizontal Pull,Pull,2,Strength,Endurance,Vitality,8,reps,20,,Doorframe / Towel Rows,High-Incline Table Rows,Flat Inverted Rows,Single-Arm Rows,0,none,,,,perSide
+dips,Dips,Vertical Push,Push,3,Strength,Endurance,Vitality,6,reps,24,rings;parallettes,Bench Dips (Knees Bent),Bench Dips (Legs Straight),Parallel Bar / Chair Dips,Ring / Korean Dips,0,none,,,,
+squats,Squats,Squat Pattern,Legs,2,Strength,Endurance,Vitality,10,reps,20,,Chair-Assisted Squats,Bodyweight Squats,Goblet / Split Squats,Cossack / Pistol Squats,0,none,,,perSide,perSide
+lunges,Lunges,Unilateral Squat,Legs,2,Strength,Agility,Perception,10,reps,20,,Assisted Reverse Lunges,Alternating Reverse Lunges,Walking Lunges,Bulgarian Split / Jump Lunges,0,perSide,,alternating,alternating,
+step_ups,Step-Ups,Unilateral Squat,Legs,2,Strength,Endurance,Perception,10,reps,18,,Low Step-Ups,Knee-Height Step-Ups,Weighted Step-Ups,Explosive Step-Up to Knee Drive,0,perSide,,,,
+calf_raises,Calf Raises,Lower Leg,Legs,1,Endurance,Strength,Agility,15,reps,12,,Seated Calf Raises,Double-Leg Standing Calf Raises,Single-Leg Calf Raises,Deficit Weighted Single-Leg Raises,0,none,,,perSide,perSide
+hinges,Hinges / RDLs,Hinge Pattern,Legs,2,Strength,Perception,Vitality,10,reps,20,,Glute Bridges,Bodyweight Good Mornings,Single-Leg RDLs,Nordic Hamstring Curls,0,none,,,perSide,
+farmer_carries,Farmer Carries,Loaded Carry,Full Body,2,Endurance,Strength,Vitality,1,min,20,kettlebell,Light Suitcase Carry,Two-Hand Moderate Carry,Heavy Farmer Carry,Single-Arm Overhead Waiter Carry,0,none,perSide,,,perSide
+kettlebell_swings,Kettlebell / DB Swings,Hinge Power,Legs,2,Strength,Endurance,Agility,12,reps,22,kettlebell,Bodyweight Hinge Drill,Light Two-Hand Swing,Standard Two-Hand Swing,Single-Arm Swing,0,none,,,,perSide
+kb_uppercuts,KB / DB Uppercuts,Rotational Power,Push,2,Agility,Strength,Endurance,10,reps,20,kettlebell,Shadow Uppercuts,Light DB Uppercuts,Rhythmic KB Uppercuts,Explosive Pivot Uppercuts,0,alternating,,,,
+band_work,Resistance Band Work,Joint Prep & Pull,Pull,1,Vitality,Strength,Endurance,15,reps,12,bands,Band Pull-Aparts,Face Pulls & External Rotations,Banded Good Mornings / Dislocates,Banded Thrusters / Pallof Press,0,none,,,,
+running,Running,Locomotion,Full Body,2,Endurance,Agility,Vitality,1,km,25,,Brisk Walk (1.5x dist),Walk-Jog Intervals,Steady Pace Run,Tempo / Hill Run,0,none,,,,
+planks,Plank / Hollow Hold,Anti-Extension,Core,1,Endurance,Strength,Vitality,20,sec,18,,Dead Bugs / Bird-Dogs,Incline Plank,Standard Floor Plank,Hollow Body Hold,0,none,alternating,,,
+dynamic_planks,Dynamic Planks (Up-Downs),Core Stability,Core,2,Endurance,Strength,Agility,8,reps,20,,Knee Elbow-to-Hand Plank,Standard Commandos (Up-Downs),Weighted / Tempo Up-Downs,Single-Arm Shift Dynamic Plank,5,alternating,,,,
+side_plank,Side Plank,Anti-Lateral Flexion,Core,1,Endurance,Strength,Perception,20,sec,15,,Knee Side Plank,Standard Side Plank,Side Plank w/ Leg Lift,Star Side Plank,0,perSide,,,,
+dead_bug,Dead Bug,Core Control,Core,1,Perception,Vitality,Endurance,10,reps,12,,Heel Slides (Supine),Bent-Knee Dead Bugs,Straight-Leg Dead Bugs,Weighted / Banded Dead Bugs,0,alternating,,,,
+pelvic_tilts,Pelvic Tilts,Core Activation,Core,1,Vitality,Perception,Endurance,12,reps,10,,Supine Pelvic Tilts,Bridge w/ Pelvic Tuck,Posterior Tilt Hold,Hollow-Rock Prep,0,none,,,,
+heel_taps,Heel Taps,Oblique Endurance,Core,1,Endurance,Vitality,Perception,20,reps,12,,Alternating Slow Heel Taps,Standard Heel Taps,Tempo Reach Heel Taps,Weighted Heel Taps,0,alternating,,,,
+russian_twists,Russian Twists,Rotational Core,Core,1,Endurance,Agility,Strength,16,reps,16,,Feet-Down Russian Twists,Heels-Elevated Twists,Weighted Russian Twists,Medicine Ball / KB Power Twists,0,alternating,,,,
+leg_circles,Leg Circles,Hip & Core Control,Core,1,Perception,Vitality,Agility,10,reps,12,,Bent-Knee Hip Circles,Small Supine Leg Circles,Full-ROM Leg Circles,Hanging Leg Circles,0,perSide,,,,
+spine_twist_supine,Supine Spine Twist,Mobility,Core,1,Vitality,Perception,Agility,30,sec,8,,Knee-Fold Side Twist,Bent-Knee Supine Twist,Cross-Leg Eagle Twist,Extended-Leg Supine Twist,0,perSide,,,,
+hip_openers,Hip Openers,Mobility,Legs,1,Vitality,Agility,Perception,1,min,10,,90/90 Seated Switches,Deep Squat Pry,Frog Stretch / Couch Stretch,Cossack Flow & Lizard Lunge,0,none,alternating,,,
+situps_progression,Roll-Ups / Crunches / Sit-Ups,Spinal Flexion,Core,1,Endurance,Strength,Vitality,12,reps,15,,Crunches,Pilates Roll-Ups,Full Sit-Ups,Weighted / Decline Sit-Ups,0,none,,,,
+leg_raises,Leg Raises (Ground to Hang),Anterior Core,Core,2,Strength,Endurance,Perception,8,reps,20,,Lying Bent-Knee Raises,Straight-Leg Floor Raises,Hanging Knee Raises,Strict Toes-to-Bar,0,none,,,,
+windshield_wipers,Pendulum / Windshield Wipers,Rotational Strength,Core,3,Strength,Perception,Agility,6,reps,24,pullup_bar,Floor Bent-Knee Wipers,Floor Straight-Leg Wipers,Hanging Tuck Wipers,Strict Hanging Windshield Wipers,30,alternating,,,,
+dragon_flags,Dragon Flags,Anti-Extension Mastery,Core,3,Strength,Endurance,Perception,4,reps,28,,Candle Hold / Tuck Lower,Single-Leg Dragon Flag Negative,Full Dragon Flag Negatives,Strict Full Dragon Flags,40,none,,perSide,,
+mountain_climbers,Mountain Climbers,Dynamic Core Cardio,Full Body,2,Endurance,Agility,Strength,20,reps,18,,Slow Knee-to-Chest Climbers,Standard Mountain Climbers,Cross-Body Mountain Climbers,Explosive Sprint Climbers,0,alternating,,,,
+burpees,Burpees,Full Body Conditioning,Full Body,3,Endurance,Agility,Vitality,6,reps,25,,Step-Back Half Burpees,No-Pushup Burpees,Standard Burpees,Chest-to-Floor Tuck Burpees,0,none,,,,
+jack_pushups,Jack Push-Ups,Dynamic Push,Push,2,Endurance,Agility,Strength,8,reps,22,,Incline Plank Jacks,Floor Plank Jacks,Jack Push-Ups,Plyo Clap Jack Push-Ups,0,none,,,,
+shadow_boxing,Shadow Boxing,Combat Flow,Full Body,1,Agility,Perception,Endurance,1,min,18,,Slow Form & Footwork,1-2 Jab-Cross Rhythm,Freestyle Shadow Boxing,Weighted / High-Tempo Rounds,0,none,,,,
+jump_rope,Jump Rope,Footwork Cardio,Full Body,2,Agility,Endurance,Perception,1,min,20,jump_rope,Invisible Rope Toe Taps,Basic Bounce Singles,Alternating Boxer Step,Double-Unders,0,none,,,,
+skater_hops,Skater Hops,Lateral Plyo,Legs,2,Agility,Perception,Endurance,12,reps,20,,Lateral Step-Overs,Low Skater Hops,Full Lateral Skater Hops,Single-Leg Stick & Bound,0,alternating,,,,
+heisman,1-2-3 Heisman,Footwork Rhythm,Legs,1,Agility,Perception,Endurance,12,reps,18,,Marching 1-2-3 Hold,Light Bounce 1-2-3,Fast 1-2-3 Heisman,High-Knee Sprint Heisman,0,alternating,,,,
+stance_switches,Rapid Stance / Side Switches,Reactive Footwork,CNS,1,Agility,Perception,Intelligence,15,reps,16,,Step Side Switches,Half-Speed Switch Hops,Rapid Stance Switches,180° Rotational Switches,0,alternating,,,,
+touchdowns,Side-to-Side Touchdowns,Level Change,Legs,2,Agility,Endurance,Perception,12,reps,20,,Side Step-Squat Reach,Hop Touchdowns,Fast Side-to-Side Touchdowns,Explosive Jump Touchdowns,0,alternating,,,,
+leg_swing_touchdowns,Leg Swing Touchdowns,Dynamic Balance,Legs,1,Agility,Perception,Vitality,10,reps,15,,Supported Leg Swings,Standing Front-Back Touchdowns,Dynamic Kick-to-Hand Swings,Explosive Switch Touchdowns,0,alternating,,,,
+jack_switches,Jack Jump Switches,Split Plyo,Legs,2,Endurance,Agility,Perception,14,reps,20,,Low-Impact Step Jacks,Standard Jumping Jacks,Jack Jump Switches,Split-Lunge Switch Jacks,0,alternating,,,,
+single_leg_balance,Eyes-Closed Single-Leg Balance,Proprioception,CNS,1,Perception,Agility,Intelligence,20,sec,12,,Eyes-Open Single Leg,Eyes-Open Head Turns,Eyes-Closed Single Leg,Eyes-Closed Cushion / Pad,0,perSide,,,,
+animal_flow,Animal Flow & Crawl Variants,Motor Control,CNS,1,Perception,Agility,Intelligence,1,min,16,,Static Beast Hold,Bear Crawl & Crab Walk,Crab-to-Beast Transitions,Lizard Crawl & Ape Flow,0,none,,,,
+turkish_getup,Turkish Get-Up,Spatial Integration,Full Body,2,Perception,Strength,Intelligence,3,reps,18,,Half Get-Up (No Weight),Shoe-Balanced Get-Up,Full Bodyweight Get-Up,Kettlebell Turkish Get-Up,0,perSide,,,,
+dead_hang,Dead-Hang Mastery,Grip & Decompression,Pull,1,Strength,Endurance,Vitality,30,sec,10,pullup_bar,Assisted Foot-Supported Hang,Two-Arm Passive Dead-Hang,Active Scapular Hang,Single-Arm Dead-Hang,0,none,,,,perSide
+frogstand,Frogstand (Crow Pose),Balance & Bent-Arm,Push,2,Perception,Strength,Agility,15,sec,16,parallettes,Wrist Prep & Squat Lean,Assisted Toe-Tap Frogstand,Free Frogstand / Crow Pose,Straight-Arm Crane Hold,10,none,,,,
+l_sit_v_sit,L-Sit to V-Sit Progression,Compression & Push,Core,2,Strength,Perception,Endurance,15,sec,20,parallettes,Floor / Parallettes Tuck Sit,One-Leg Extended L-Sit,Full L-Sit (Floor / Parallettes),V-Sit Hold,20,none,,perSide,,
+handstand_hold,Handstand Drills,Overhead Inversion,Push,2,Perception,Strength,Agility,30,sec,14,,Pike Hold (Feet on Floor),Elevated Pike Hold,Chest-to-Wall Handstand,Free-Standing Handstand Practice,15,none,,,,
+planche,Planche Progression,Straight-Arm Strength,Push,3,Strength,Perception,Endurance,15,sec,28,parallettes,Planche Lean,Tuck Planche,Advanced Tuck / Straddle Planche,Full Planche,45,none,,,,
+front_lever,Front Lever Progression,Straight-Arm Pull,Pull,3,Strength,Endurance,Perception,15,sec,28,pullup_bar,Tuck Front Lever,Advanced Tuck Front Lever,Straddle / One-Leg Front Lever,Full Front Lever,45,none,,,,
+muscle_up,Bar Muscle-Up,Explosive Pull-Push,Pull,3,Strength,Agility,Endurance,2,reps,28,pullup_bar,High Pull-Ups & Straight-Bar Dips,Explosive Chest-to-Bar,Banded Muscle-Up Transitions,Strict Bar Muscle-Up,50,none,,,,
