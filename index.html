@@ -186,6 +186,64 @@
       --glow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
+    /* 4. BOHEMIAN CHRONICLE (KCD2) - LIGHT (Illuminated Manuscript / Vellum) */
+    [data-theme="bohemian-chronicle"][data-mode="light"] {
+      --radius-card: 8px;
+      --radius-btn: 6px;
+      --font-display: 'Lora', serif;
+      --border-width: 2px;
+      --bg-app: #efe5cf;
+      --bg-surface: #f8f1e1;
+      --bg-surface-alt: #e4d5b7;
+      --border-color: #8b6f47;
+      --border-accent: #8c2323;
+      --text-primary: #2b1d14;
+      --text-secondary: #59412f;
+      --text-muted: #7a6048;
+      --accent-primary: #8c2323;
+      --accent-primary-fg: #fbf4e4;
+      --accent-secondary: #a87c24;
+      --stat-str: #8c2323;
+      --stat-end: #9e6b1e;
+      --stat-agi: #3b5f3c;
+      --stat-per: #2d5575;
+      --stat-vit: #7a2e45;
+      --stat-int: #46426e;
+      --bar-stamina: #b58328;
+      --bar-vitality: #3b5f3c;
+      --gold-color: #9e6b1e;
+      --glow: 0 3px 10px rgba(43, 29, 20, 0.14);
+    }
+
+    /* 4. BOHEMIAN CHRONICLE (KCD2) - DARK (Candlelit Tavern & Iron) */
+    [data-theme="bohemian-chronicle"][data-mode="dark"] {
+      --radius-card: 8px;
+      --radius-btn: 6px;
+      --font-display: 'Lora', serif;
+      --border-width: 2px;
+      --bg-app: #17120e;
+      --bg-surface: #231b15;
+      --bg-surface-alt: #30251c;
+      --border-color: #5c4632;
+      --border-accent: #c99738;
+      --text-primary: #f2e8d5;
+      --text-secondary: #c9b99e;
+      --text-muted: #948268;
+      --accent-primary: #c99738;
+      --accent-primary-fg: #1a130d;
+      --accent-secondary: #a63434;
+      --stat-str: #c44545;
+      --stat-end: #d49a3a;
+      --stat-agi: #6b9668;
+      --stat-per: #6894b8;
+      --stat-vit: #b8566d;
+      --stat-int: #8a82c4;
+      --bar-stamina: #d49a3a;
+      --bar-vitality: #6b9668;
+      --gold-color: #e0b048;
+      --glow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
     /* ==========================================================================
        BASE & LAYOUT STYLES
        ========================================================================== */
@@ -1365,6 +1423,31 @@
          ====================================================================== -->
     <main id="view-settings" class="view">
       <div class="section-header">
+        <h2 class="section-title">🎨 Appearance &amp; Theme</h2>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <div>
+            <div class="form-label">Visual Theme</div>
+            <div class="form-desc">Choose your RPG aesthetic &amp; matching app icon</div>
+          </div>
+          <select id="cfgThemeSelect" onchange="changeTheme(this.value)">
+            <option value="shadow-system">Shadow System</option>
+            <option value="cozy-valley">Cozy Valley (8-Bit)</option>
+            <option value="woodland-flora">Woodland Flora</option>
+            <option value="bohemian-chronicle">Bohemian Chronicle (KCD2)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Color Mode</div>
+            <div class="form-desc">Switch between Dark and Light surfaces</div>
+          </div>
+          <button class="btn btn-sm" onclick="toggleColorMode()" id="cfgModeBtn">Toggle Light / Dark</button>
+        </div>
+      </div>
+
+      <div class="section-header">
         <h2 class="section-title">👤 Profile &amp; Calibration</h2>
       </div>
       <div class="card">
@@ -1673,6 +1756,10 @@
       "woodland-flora": {
         themeColor: "#eff3ec",
         svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='#eff3ec'/><rect x='14' y='14' width='164' height='164' rx='36' fill='#fafbf8' stroke='#6c8c74' stroke-width='6'/><path d='M96 42 C118 42 132 58 132 76 C114 76 98 64 96 42 Z' fill='#82a88c'/><path d='M96 42 C74 42 60 58 60 76 C78 76 94 64 96 42 Z' fill='#5e8268'/><rect x='54' y='104' width='84' height='12' rx='6' fill='#8c6849'/><rect x='38' y='88' width='18' height='44' rx='7' fill='#8c3b3b'/><rect x='58' y='94' width='12' height='32' rx='5' fill='#b88c65'/><rect x='136' y='88' width='18' height='44' rx='7' fill='#8c3b3b'/><rect x='122' y='94' width='12' height='32' rx='5' fill='#b88c65'/><circle cx='96' cy='148' r='5' fill='#527996'/></svg>`
+      },
+      "bohemian-chronicle": {
+        themeColor: "#17120e",
+        svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='#17120e'/><rect x='12' y='12' width='168' height='168' rx='24' fill='#231b15' stroke='#c99738' stroke-width='6'/><path d='M96 36 L140 54 V98 C140 128 120 148 96 158 C72 148 52 128 52 98 V54 Z' fill='#8c2323' stroke='#c99738' stroke-width='5' stroke-linejoin='round'/><path d='M96 52 V136 M80 76 H112' stroke='#f2e8d5' stroke-width='8' stroke-linecap='round'/><circle cx='96' cy='136' r='6' fill='#c99738'/></svg>`
       }
     };
 
@@ -2213,223 +2300,16 @@
       if (isHidden) renderHistoryLog();
     }
 
-    function getRankTitle(level) {
-      if (level >= 80) return "Shadow Monarch";
-      if (level >= 60) return "S-Rank Vanguard";
-      if (level >= 40) return "Iron-Willed Master";
-      if (level >= 25) return "Adept Striker";
-      if (level >= 10) return "Rising Challenger";
-      return "Novice Adventurer";
-    }
-
-    function getMaxStamina() {
-      const lv = Math.max(1, state.player.level || 1);
-      return Math.min(250, 100 + (lv - 1) * 5);
-    }
-
-    function getMaxHp() {
-      const vitLv = Math.max(1, (state.player.skills && state.player.skills.Vitality && state.player.skills.Vitality.level) || 1);
-      return Math.min(250, 100 + (vitLv - 1) * 5);
-    }
-
-    function getRequiredXp(level) {
-      const lv = Math.max(1, level || 1);
-      return Math.round(200 + 25 * Math.pow(lv, 1.45));
-    }
-
-    const EQUIPMENT_LABELS = {
-      pullup_bar: "Pull-Up Bar",
-      rings: "Rings",
-      parallettes: "Parallettes",
-      jump_rope: "Jump Rope",
-      kettlebell: "Kettlebell / DB"
-    };
-
-    function formatEquipmentLabel(reqArr) {
-      if (!Array.isArray(reqArr) || reqArr.length === 0) return "";
-      return reqArr.map(k => EQUIPMENT_LABELS[k] || k).join(" / ");
-    }
-
-    function parseTargetSeconds(targetStr) {
-      if (!targetStr) return 0;
-      const s = String(targetStr).toLowerCase();
-      const match = s.match(/(\d+(?:\.\d+)?)\s*(hour|hr|min|sec)/);
-      if (!match) return 0;
-      const val = parseFloat(match[1]);
-      if (match[2].startsWith("hour") || match[2] === "hr") return Math.round(val * 3600);
-      if (match[2].startsWith("min")) return Math.round(val * 60);
-      if (match[2].startsWith("sec")) return Math.round(val);
-      return 0;
-    }
-
-    /* ==========================================================================
-       MIDNIGHT (00:00 LOCAL) DAILY CYCLE, COUNTDOWN GAUGE & VITALITY DECAY
-       ========================================================================== */
-    function getLocalDayKey(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function getNextLocalDayKey(currentKey) {
-      const [y, m, d] = currentKey.split("-").map(Number);
-      const dt = new Date(y, m - 1, d + 1, 12, 0, 0);
-      return getLocalDayKey(dt);
-    }
-
-    function getMonthKey() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    }
-
-    function computeCurrentVitality() {
-      const now = new Date();
-      const [wakeH, wakeM] = (state.profile.wakeUpTime || "06:00").split(":").map(Number);
-      const wakeMinutes = wakeH * 60 + wakeM;
-      const [bedH, bedM] = (state.profile.bedtime || "22:30").split(":").map(Number);
-      let bedMinutes = bedH * 60 + bedM;
-      if (bedMinutes <= wakeMinutes) bedMinutes += 24 * 60;
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      const maxHp = getMaxHp();
-      const startPct = Math.min(100, Math.max(0, state.player.vitalityBase ?? 100));
-      const startHp = Math.round((startPct / 100) * maxHp);
-      const targetBedHp = Math.round(0.25 * maxHp);
-      const adj = state.player.vitalityAdjustment || 0;
-
-      if (state.player.moodCheckedInDayKey === state.daily.dayKey && typeof state.player.moodCheckedInMinutes === "number") {
-        const anchorMinutes = Math.max(wakeMinutes, state.player.moodCheckedInMinutes);
-        if (nowMinutes <= anchorMinutes) {
-          return Math.min(maxHp, Math.max(0, startHp + adj));
-        }
-        const remainingWakingMinutes = Math.max(60, bedMinutes - anchorMinutes);
-        const elapsedSinceCheckIn = Math.min(remainingWakingMinutes, nowMinutes - anchorMinutes);
-        const maxPassiveDecay = Math.max(0, startHp - targetBedHp);
-        const passiveLoss = Math.round((elapsedSinceCheckIn / remainingWakingMinutes) * maxPassiveDecay);
-        const rawHp = startHp - passiveLoss + adj;
-        return Math.min(maxHp, Math.max(0, rawHp));
-      }
-
-      if (nowMinutes <= wakeMinutes) {
-        return Math.min(maxHp, Math.max(0, startHp + adj));
-      }
-
-      const totalWakingMinutes = Math.max(60, bedMinutes - wakeMinutes);
-      const elapsedWakingMinutes = Math.min(totalWakingMinutes, nowMinutes - wakeMinutes);
-      const maxPassiveDecay = Math.max(0, startHp - targetBedHp);
-      const passiveLoss = Math.round((elapsedWakingMinutes / totalWakingMinutes) * maxPassiveDecay);
-      const rawHp = startHp - passiveLoss + adj;
-      return Math.min(maxHp, Math.max(0, rawHp));
-    }
-
-    function computeScaledTarget(ex, skillLv, hasDebuff = false, tierIdx = 0) {
-      const lv = Math.max(1, Math.min(100, skillLv || 1));
-      if (ex.id === "running") {
-        const cap = Math.max(1, Number(state.profile.dailyDistanceCapKm) || 5);
-        let dist;
-        if (lv < 10) {
-          dist = 0.8 + ((lv - 1) / 9) * 0.7;
-        } else if (lv <= 30) {
-          dist = 1.5 + ((lv - 10) / 20) * 1.5;
-        } else {
-          dist = 3.0 + ((lv - 30) / 70) * Math.max(0, cap - 3.0);
-        }
-        dist = Math.min(cap, dist);
-        if (hasDebuff) dist *= 0.6;
-        return Math.max(0.5, Math.round(dist * 10) / 10);
-      }
-
-      let target = Math.max(1, Math.round(ex.baseUnit * (1 + Math.sqrt(lv - 1) * 0.45)));
-      if (ex.unitLabel === "reps") {
-        target = Math.min(target, ex.baseUnit * 4);
-      } else if (ex.unitLabel === "sec") {
-        target = Math.min(target, 180);
-      } else if (ex.unitLabel === "min") {
-        target = Math.min(target, 15);
-      }
-      if (hasDebuff) target = Math.max(1, Math.round(target * 0.6));
-
-      const sideMode = getEffectiveSideMode(ex, tierIdx);
-      if (sideMode === "alternating" && ex.unitLabel === "reps") {
-        // Round up to an even number so both sides get equal reps
-        if (target % 2 !== 0) target += 1;
-      } else if (sideMode === "perSide") {
-        // Round total to an even number, then halve per side so Side 1 + Side 2 = full calculated total
-        const evenTotal = target % 2 !== 0 ? target + 1 : target;
-        target = Math.max(1, Math.round(evenTotal / 2));
-      }
-
-      return target;
-    }
-
-    function logGoingToBed() {
-      state.player.goodSleepQueued = true;
-      saveState();
-      showToast("🌙 Good night! Rest well — tomorrow starts fresh.");
-    }
-
-    function updateCountdownGauge() {
-      const now = new Date();
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-      const msLeft = Math.max(0, midnight - now);
-      const totalDayMs = 24 * 3600 * 1000;
-      const fractionLeft = msLeft / totalDayMs;
-
-      const hrs = Math.floor(msLeft / (3600 * 1000));
-      const mins = Math.floor((msLeft % (3600 * 1000)) / (60 * 1000));
-      const textEl = document.getElementById("hudCountdownText");
-      if (textEl) {
-        textEl.textContent = `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m`;
-      }
-
-      const circle = document.getElementById("countdownCircle");
-      const svg = document.getElementById("countdownSvg");
-      if (circle && svg) {
-        const circumference = 2 * Math.PI * 14;
-        circle.style.strokeDashoffset = (circumference * (1 - fractionLeft)).toFixed(2);
-
-        if (fractionLeft > 0.5) {
-          circle.style.stroke = "var(--accent-primary)";
-          svg.classList.remove("urgent-pulse");
-        } else if (fractionLeft > 0.25) {
-          circle.style.stroke = "#f59e0b";
-          svg.classList.remove("urgent-pulse");
-        } else {
-          circle.style.stroke = state.theme === "shadow-system" ? "#ff2a5f" : "#ef4444";
-          if (fractionLeft <= 0.1) {
-            svg.classList.add("urgent-pulse");
-          } else {
-            svg.classList.remove("urgent-pulse");
-          }
-        }
-      }
-
-      if (state.features.survivalBars) {
-        const maxHp = getMaxHp();
-        state.player.vitality = computeCurrentVitality();
-        const vitBar = document.getElementById("hudVitalityBar");
-        const vitVal = document.getElementById("hudVitalityVal");
-        if (vitBar && vitVal) {
-          vitBar.style.width = `${Math.min(100, Math.round((state.player.vitality / maxHp) * 100))}%`;
-          vitVal.textContent = state.player.vitality;
-        }
-        const hpPct = Math.round((state.player.vitality / maxHp) * 100);
-        if (hpPct <= 25 && !(state.daily.notifiedToday && state.daily.notifiedToday.lowHp)) {
-          if (!state.daily.notifiedToday) state.daily.notifiedToday = {};
-          state.daily.notifiedToday.lowHp = true;
-          saveState();
-          sendBrowserNotification("⚠️ Low HP Warning", `Your Health is at ${state.player.vitality}/${maxHp} (${hpPct}%). Time for a break or potion!`);
-        }
-      }
-
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const [bedH, bedM] = (state.profile.bedtime || "22:30").split(":").map(Number);
-      const minsUntilBed = (bedH * 60 + bedM) - nowMins;
-      if (minsUntilBed <= 45 && minsUntilBed >= 0 && !(state.daily.notifiedToday && state.daily.notifiedToday.bedtime)) {
-        if (!state.daily.notifiedToday) state.daily.notifiedToday = {};
-        state.daily.notifiedToday.bedtime = true;
-        saveState();
-        sendBrowserNotification("🌙 Bedtime Wind-Down", `Bedtime (${state.profile.bedtime || "22:30"}) is in ${minsUntilBed} mins. Start winding down!`);
+    function addRewardLog(icon, title, detail = "") {
+      if (!Array.isArray(state.player.rewardLog)) state.player.rewardLog = [];
+      state.player.rewardLog.unshift({
+        icon: icon || "📜",
+        title: title || "Activity",
+        detail: detail || "",
+        dayKey: state.daily.dayKey || getLocalDayKey()
+      });
+      if (state.player.rewardLog.length > 50) {
+        state.player.rewardLog = state.player.rewardLog.slice(0, 50);
       }
     }
 
@@ -4431,6 +4311,11 @@
     }
 
     function renderSettings() {
+      const themeSel = document.getElementById("cfgThemeSelect");
+      if (themeSel) themeSel.value = state.theme || "shadow-system";
+      const modeBtn = document.getElementById("cfgModeBtn");
+      if (modeBtn) modeBtn.textContent = state.mode === "dark" ? "☀️ Switch to Light" : "🌙 Switch to Dark";
+
       document.getElementById("settingsProfileSummary").textContent =
         `${state.profile.name || "Adventurer"} • Wake ${state.profile.wakeUpTime || "06:00"} • Bed ${state.profile.bedtime || "22:30"}`;
       document.getElementById("cfgWakeTime").value = state.profile.wakeUpTime || "06:00";
@@ -5110,6 +4995,187 @@
         persistTimerProgress();
       }
       document.getElementById("exerciseTimerModal").classList.remove("active");
+    }
+
+    /* ==========================================================================
+       CORE DATE, SCALING, HP/STAMINA & COUNTDOWN HELPERS
+       ========================================================================== */
+    function getLocalDayKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNextLocalDayKey(dayKey) {
+      const [y, m, d] = (dayKey || getLocalDayKey()).split("-").map(Number);
+      const next = new Date(y, m - 1, d + 1, 12, 0, 0);
+      return getLocalDayKey(next);
+    }
+
+    function getMonthKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function getRequiredXp(level) {
+      const lv = Math.max(1, level || 1);
+      return Math.round(200 + 25 * Math.pow(lv, 1.45));
+    }
+
+    function getRankTitle(level) {
+      const lv = level || 1;
+      if (lv >= 80) return "Mythic Sovereign";
+      if (lv >= 60) return "Grandmaster";
+      if (lv >= 40) return "Elite Vanguard";
+      if (lv >= 25) return "Seasoned Ranger";
+      if (lv >= 10) return "Rising Challenger";
+      return "Novice Adventurer";
+    }
+
+    function getMaxStamina() {
+      const lv = (state && state.player && state.player.level) || 1;
+      return Math.min(250, 100 + (lv - 1) * 5);
+    }
+
+    function getMaxHp() {
+      const vitLv = (state && state.player && state.player.skills && state.player.skills.Vitality && state.player.skills.Vitality.level) || 1;
+      return Math.min(250, 100 + (vitLv - 1) * 5);
+    }
+
+    function computeCurrentVitality() {
+      const maxHp = getMaxHp();
+      const basePct = (state.player.vitalityBase != null) ? state.player.vitalityBase : 100;
+      const adj = state.player.vitalityAdjustment || 0;
+
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const [wakeH, wakeM] = ((state.profile && state.profile.wakeUpTime) || "06:00").split(":").map(Number);
+      const [bedH, bedM] = ((state.profile && state.profile.bedtime) || "22:30").split(":").map(Number);
+      const wakeMins = wakeH * 60 + wakeM;
+      const bedMins = bedH * 60 + bedM;
+
+      let decayPct = 0;
+      if (nowMins > wakeMins && bedMins > wakeMins) {
+        const progress = Math.min(1, Math.max(0, (nowMins - wakeMins) / (bedMins - wakeMins)));
+        decayPct = progress * Math.max(0, basePct - 25);
+      }
+
+      const rawHp = Math.round(((basePct - decayPct) / 100) * maxHp) + adj;
+      return Math.max(0, Math.min(maxHp, rawHp));
+    }
+
+    function computeScaledTarget(ex, skillLv, hasDebuff = false, tierIdx = 2) {
+      const base = parseFloat(ex.baseUnit) || 10;
+      const lv = Math.max(1, skillLv || 1);
+      let val = base * (1 + (lv - 1) * 0.045);
+
+      if (ex.unitLabel === "km") {
+        const cap = (state.profile && state.profile.dailyDistanceCapKm) || 5;
+        val = Math.min(cap, Number(val.toFixed(1)));
+      } else {
+        val = Math.max(1, Math.round(val));
+      }
+
+      if (hasDebuff) {
+        val = ex.unitLabel === "km"
+          ? Math.max(0.5, Number((val * 0.6).toFixed(1)))
+          : Math.max(1, Math.round(val * 0.6));
+      }
+
+      const mode = getEffectiveSideMode(ex, tierIdx);
+      if (ex.unitLabel !== "km") {
+        if (mode === "perSide") {
+          const evenTotal = val % 2 === 0 ? val : val + 1;
+          val = Math.max(1, Math.round(evenTotal / 2));
+        } else if (mode === "alternating") {
+          val = val % 2 === 0 ? val : val + 1;
+        }
+      }
+      return val;
+    }
+
+    function formatEquipmentLabel(eqReq) {
+      if (!Array.isArray(eqReq) || eqReq.length === 0) return "";
+      const map = {
+        pullup_bar: "Pull-Up Bar",
+        rings: "Rings",
+        parallettes: "Parallettes",
+        jump_rope: "Jump Rope",
+        kettlebell: "KB/DB",
+        gym: "Gym",
+        bands: "Bands"
+      };
+      return eqReq.map(k => map[k] || k).join(" / ");
+    }
+
+    function parseTargetSeconds(targetStr) {
+      if (!targetStr) return 0;
+      const s = String(targetStr).toLowerCase();
+      const hrMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:hr|hour|hours)/);
+      if (hrMatch) return Math.round(parseFloat(hrMatch[1]) * 3600);
+      const minMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:min|mins|minute|minutes)/);
+      if (minMatch) return Math.round(parseFloat(minMatch[1]) * 60);
+      const secMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:sec|secs|second|seconds)/);
+      if (secMatch) return Math.round(parseFloat(secMatch[1]));
+      return 0;
+    }
+
+    function updateCountdownGauge() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffMs = Math.max(0, midnight - now);
+      const totalHrs = Math.floor(diffMs / 3600000);
+      const totalMins = Math.floor((diffMs % 3600000) / 60000);
+
+      const textEl = document.getElementById("hudCountdownText");
+      if (textEl) textEl.textContent = `${totalHrs}h ${String(totalMins).padStart(2, "0")}m`;
+
+      const circle = document.getElementById("countdownCircle");
+      const svg = document.getElementById("countdownSvg");
+      if (circle) {
+        const dayFraction = diffMs / 86400000;
+        const circumference = 87.96;
+        circle.style.strokeDashoffset = (circumference * (1 - dayFraction)).toFixed(2);
+        const urgent = diffMs < 7200000;
+        circle.style.stroke = urgent ? "#ef4444" : "var(--accent-primary)";
+        if (svg) svg.classList.toggle("urgent-pulse", urgent);
+      }
+
+      if (state && state.daily && state.daily.notifiedToday && state.features && state.features.notifications) {
+        const maxHp = getMaxHp();
+        const hpPct = Math.round((state.player.vitality / maxHp) * 100);
+        if (hpPct <= 25 && !state.daily.notifiedToday.lowHp) {
+          state.daily.notifiedToday.lowHp = true;
+          sendBrowserNotification("⚠️ Low HP Warning", `Your HP is down to ${hpPct}%. Take a break or use a potion!`);
+          saveState();
+        }
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const [bedH, bedM] = ((state.profile && state.profile.bedtime) || "22:30").split(":").map(Number);
+        const minsUntilBed = (bedH * 60 + bedM) - nowMins;
+        if (minsUntilBed <= 45 && minsUntilBed >= 0 && !state.daily.notifiedToday.bedtime) {
+          state.daily.notifiedToday.bedtime = true;
+          sendBrowserNotification("🌙 Bedtime Wind-Down", `Bedtime is ${state.profile.bedtime || "22:30"}. Start winding down soon!`);
+          saveState();
+        }
+      }
+    }
+
+    function applyDebuff(type, days) {
+      let endKey = state.daily.dayKey;
+      for (let i = 0; i < days; i++) endKey = getNextLocalDayKey(endKey);
+      state.player.activeDebuff = { type, expiresDayKey: endKey };
+      generateDailyQuests();
+      saveState();
+      renderAll();
+      showToast(`${type === "sick" ? "🤒 Sick" : "🩸 Period"} debuff active — targets eased to 60%.`);
+    }
+
+    function logGoingToBed() {
+      state.player.vitalityAdjustment = 0;
+      saveState();
+      showToast("🌙 Goodnight! Progress saved for tomorrow's reset.");
     }
 
     init();
